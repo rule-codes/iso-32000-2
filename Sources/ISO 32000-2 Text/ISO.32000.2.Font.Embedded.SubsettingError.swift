@@ -8,9 +8,9 @@ extension ISO.`32000`.`2`.Font.Embedded {
 
     public enum SubsettingError: Swift::Error, Sendable {
 
-        case subset(ISO.`14496-22`.FontSubsetter.SubsetError)
+        case subset(ISO.`14496`.`22`.FontSubsetter.SubsetError)
 
-        case parsing(ISO.`14496-22`.FontFile.ParsingError)
+        case parsing(ISO.`14496`.`22`.FontFile.ParsingError)
     }
 }
 

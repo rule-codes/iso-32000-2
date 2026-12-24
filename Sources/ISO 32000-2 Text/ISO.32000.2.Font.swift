@@ -68,7 +68,7 @@ extension ISO.`32000`.`2`.Font {
         style: Style = .normal
     ) throws(DataError) {
         let embedded: ISO.`32000`.`2`.Font.Embedded
-        do throws(ISO.`14496-22`.FontFile.ParsingError) {
+        do throws(ISO.`14496`.`22`.FontFile.ParsingError) {
             embedded = try ISO.`32000`.`2`.Font.Embedded(data: data)
         } catch {
             throw .parsing(error)

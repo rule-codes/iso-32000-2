@@ -68,7 +68,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
 
 extension ISO.`32000`.`2`.Font.Metrics {
 
-    public init(fontFile: ISO.`14496-22`.FontFile) {
+    public init(fontFile: ISO.`14496`.`22`.FontFile) {
 
         var widths: [UInt32: Int] = [:]
 

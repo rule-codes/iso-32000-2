@@ -970,8 +970,8 @@ extension ISO.`32000`.`2`.Writer {
 
         var program = embedded.data
         var renumbering: [UInt16: UInt16]?
-        let subsetter = ISO.`14496-22`.FontSubsetter(fontFile: embedded.fontFile)
-        do throws(ISO.`14496-22`.FontSubsetter.SubsetError) {
+        let subsetter = ISO.`14496`.`22`.FontSubsetter(fontFile: embedded.fontFile)
+        do throws(ISO.`14496`.`22`.FontSubsetter.SubsetError) {
             let subset = try subsetter.subset(glyphs: usedGlyphs)
             program = subset.data
             renumbering = subset.renumbering
