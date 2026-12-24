@@ -14,12 +14,21 @@ let package = Package(
     products: [
         .library(name: "ISO 32000-2", targets: ["ISO 32000-2"]),
         .library(name: "ISO 32000-2 Flate", targets: ["ISO 32000-2 Flate"]),
-        .library(name: "ISO 32000-2 Terms and definitions", targets: ["ISO 32000-2 Terms and definitions"]),
+        .library(
+            name: "ISO 32000-2 Terms and definitions",
+            targets: ["ISO 32000-2 Terms and definitions"]
+        ),
         .library(name: "ISO 32000-2 Syntax", targets: ["ISO 32000-2 Syntax"]),
         .library(name: "ISO 32000-2 Graphics", targets: ["ISO 32000-2 Graphics"]),
         .library(name: "ISO 32000-2 Text", targets: ["ISO 32000-2 Text"]),
-        .library(name: "ISO 32000-2 Interactive features", targets: ["ISO 32000-2 Interactive features"]),
-        .library(name: "ISO 32000-2 Document interchange", targets: ["ISO 32000-2 Document interchange"]),
+        .library(
+            name: "ISO 32000-2 Interactive features",
+            targets: ["ISO 32000-2 Interactive features"]
+        ),
+        .library(
+            name: "ISO 32000-2 Document interchange",
+            targets: ["ISO 32000-2 Document interchange"]
+        ),
         .library(name: "ISO 32000-2 Character sets and encodings", targets: ["ISO 32000-2 Character sets and encodings"]),
     ],
     traits: [
@@ -29,13 +38,189 @@ let package = Package(
         )
     ],
     dependencies: [
+
+        .package(url: "https://github.com/rule-codes/iso", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-32000", branch: "main"),
+
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
         .package(
-            url: "https://github.com/rule-codes/iso-32000",
+            url: "https://github.com/rule-codes/geometry",
             branch: "main",
-            traits: [.trait(name: "Flate", condition: .when(traits: ["Flate"]))]
-        )
+            traits: ["Affine"]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/formatter",
+            branch: "main",
+            traits: ["Conversions"]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/space",
+            branch: "main",
+            traits: ["Quantizer", "Scale"]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/quantizer",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/binary",
+            branch: "main",
+            traits: ["Serializer"]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/byte",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/standard-library-extensions",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/ownership",
+            branch: "main"
+        ),
+
+        .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ieee-754", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/ascii",
+            branch: "main"
+        ),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-1950", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iec", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iec-61966", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iec-61966-2-1", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-14496-22", branch: "main"),
+        .package(url: "https://github.com/rule-codes/finite", branch: "main"),
+        .package(url: "https://github.com/rule-codes/interval", branch: "main"),
+        .package(url: "https://github.com/rule-codes/numeric", branch: "main"),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
     ],
     targets: [
+
+        .target(
+            name: "ISO 32000-2 Terms and definitions",
+            dependencies: [
+                .target(name: "ISO 32000-2"),
+                .product(name: "Space", package: "space"),
+                .product(name: "ISO", package: "iso"),
+                .product(name: "Geometry", package: "geometry"),
+                .product(name: "Quantizer", package: "quantizer"),
+                .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .target(
+            name: "ISO 32000-2 Syntax",
+            dependencies: [
+                .product(name: "ISO", package: "iso"),
+                .target(name: "ISO 32000-2"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .target(name: "ISO 32000-2 Terms and definitions"),
+                .target(name: "ISO 32000-2 Character sets and encodings"),
+                .product(name: "ASCII", package: "ascii"),
+                .product(name: "Formatter", package: "formatter"),
+                .product(name: "Binary", package: "binary"),
+                .product(name: "IEEE 754", package: "ieee-754"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
+            ]
+        ),
+        .target(
+            name: "ISO 32000-2 Graphics",
+            dependencies: [
+                .product(name: "ISO", package: "iso"),
+                .target(name: "ISO 32000-2"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Quantizer", package: "quantizer"),
+                .product(name: "Finite", package: "finite"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .target(name: "ISO 32000-2 Terms and definitions"),
+                .target(name: "ISO 32000-2 Syntax"),
+                .product(
+                    name: "Binary",
+                    package: "binary"
+                ),
+                .product(name: "IEC", package: "iec"),
+                .product(name: "IEC 61966", package: "iec-61966"),
+                .product(name: "IEC 61966-2-1", package: "iec-61966-2-1"),
+                .product(name: "Space", package: "space"),
+                .product(name: "Geometry", package: "geometry"),
+                .product(name: "Tagged", package: "tagged"), .product(name: "Interval", package: "interval"),
+                .product(name: "Numeric", package: "numeric"),
+            ]
+        ),
+        .target(
+            name: "ISO 32000-2 Text",
+            dependencies: [
+                .product(name: "ASCII", package: "ascii"),
+                .product(name: "Binary", package: "binary"),
+                .product(name: "Formatter", package: "formatter"),
+                .product(name: "ISO", package: "iso"),
+                .target(name: "ISO 32000-2"),
+                .product(name: "ISO 9899", package: "iso-9899"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
+                .product(name: "Geometry", package: "geometry"),
+                .product(name: "Space", package: "space"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .target(name: "ISO 32000-2 Terms and definitions"),
+                .target(name: "ISO 32000-2 Syntax"),
+                .target(name: "ISO 32000-2 Graphics"),
+                .target(name: "ISO 32000-2 Character sets and encodings"),
+                .product(name: "ISO 14496-22", package: "iso-14496-22"),
+                .product(name: "Ownership", package: "ownership"),
+                .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .target(
+            name: "ISO 32000-2 Interactive features",
+            dependencies: [
+                .product(name: "ISO", package: "iso"),
+                .target(name: "ISO 32000-2"),
+                .target(name: "ISO 32000-2 Text"),
+                .target(name: "ISO 32000-2 Character sets and encodings"),
+                .product(name: "Ownership", package: "ownership"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Geometry", package: "geometry"),
+                .product(name: "IEC", package: "iec"),
+                .product(name: "IEC 61966", package: "iec-61966"),
+                .product(name: "IEC 61966-2-1", package: "iec-61966-2-1"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .target(name: "ISO 32000-2 Terms and definitions"),
+                .target(name: "ISO 32000-2 Syntax"),
+                .target(name: "ISO 32000-2 Graphics"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
+            ]
+        ),
+        .target(
+            name: "ISO 32000-2 Document interchange",
+            dependencies: [
+                .target(name: "ISO 32000-2 Terms and definitions"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .target(name: "ISO 32000-2 Syntax"),
+                .product(
+                    name: "Standard Library Extensions",
+                    package: "standard-library-extensions"
+                ),
+                .product(name: "Binary", package: "binary"),
+            ]
+        ),
+        .target(
+            name: "ISO 32000-2 Character sets and encodings",
+            dependencies: [
+                .target(name: "ISO 32000-2 Terms and definitions"),
+                .product(name: "Byte", package: "byte"),
+            ]
+        ),
+
         .target(
             name: "ISO 32000-2",
             dependencies: [
@@ -45,56 +230,55 @@ let package = Package(
         .target(
             name: "ISO 32000-2 Flate",
             dependencies: [
-                .product(name: "ISO 32000 Flate", package: "iso-32000", condition: .when(traits: ["Flate"]))
+                .product(name: "ISO", package: "iso", condition: .when(traits: ["Flate"])),
+                .target(name: "ISO 32000-2"),
+                .target(name: "ISO 32000-2 Graphics"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Flate"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Flate"])),
+                .target(name: "ISO 32000-2 Interactive features"),
+                .target(name: "ISO 32000-2 Terms and definitions"),
+                .product(name: "IETF RFC 1950", package: "ietf-rfc-1950", condition: .when(traits: ["Flate"])),
             ]
         ),
-        .target(
-            name: "ISO 32000-2 Terms and definitions",
+        .testTarget(
+            name: "ISO 32000-2 Character sets and encodings Tests",
             dependencies: [
-                .product(name: "ISO 32000 3 Terms and definitions", package: "iso-32000")
-            ]
-        ),
-        .target(
-            name: "ISO 32000-2 Syntax",
-            dependencies: [
-                .product(name: "ISO 32000 7 Syntax", package: "iso-32000")
-            ]
-        ),
-        .target(
-            name: "ISO 32000-2 Graphics",
-            dependencies: [
-                .product(name: "ISO 32000 8 Graphics", package: "iso-32000")
-            ]
-        ),
-        .target(
-            name: "ISO 32000-2 Text",
-            dependencies: [
-                .product(name: "ISO 32000 9 Text", package: "iso-32000")
-            ]
-        ),
-        .target(
-            name: "ISO 32000-2 Interactive features",
-            dependencies: [
-                .product(name: "ISO 32000 12 Interactive features", package: "iso-32000")
-            ]
-        ),
-        .target(
-            name: "ISO 32000-2 Document interchange",
-            dependencies: [
-                .product(name: "ISO 32000 14 Document interchange", package: "iso-32000")
-            ]
-        ),
-        .target(
-            name: "ISO 32000-2 Character sets and encodings",
-            dependencies: [
-                .product(name: "ISO 32000 Annex D", package: "iso-32000")
+                .product(name: "ISO", package: "iso"),
+                .target(name: "ISO 32000-2 Terms and definitions"),
+                .target(name: "ISO 32000-2 Character sets and encodings"),
+                .target(name: "ISO 32000-2"),
+                .product(name: "Byte", package: "byte"),
             ]
         ),
         .testTarget(
             name: "ISO 32000-2 Tests",
             dependencies: [
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Geometry", package: "geometry"),
+                .product(name: "ISO", package: "iso"),
+                .target(name: "ISO 32000-2 Character sets and encodings"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Space", package: "space"),
+                .product(name: "Tagged", package: "tagged"),
                 .target(name: "ISO 32000-2 Syntax"),
+                .target(name: "ISO 32000-2 Document interchange"),
+                .target(name: "ISO 32000-2 Graphics"),
+                .target(name: "ISO 32000-2 Interactive features"),
                 .target(name: "ISO 32000-2 Terms and definitions"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+                .target(name: "ISO 32000-2"),
+                .target(name: "ISO 32000-2 Text"),
+                .target(name: "ISO 32000-2 Flate"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Binary", package: "binary"),
+                .product(name: "IETF RFC 1950", package: "ietf-rfc-1950"),
+                .product(name: "Formatter", package: "formatter"),
+                .product(name: "ISO 14496-22", package: "iso-14496-22"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IEC", package: "iec"),
+                .product(name: "IEC 61966", package: "iec-61966"),
+                .product(name: "IEC 61966-2-1", package: "iec-61966-2-1"),
             ]
         ),
     ],

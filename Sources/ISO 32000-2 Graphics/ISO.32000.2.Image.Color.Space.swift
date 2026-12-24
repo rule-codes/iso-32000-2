@@ -1,0 +1,28 @@
+internal import Binary
+import Byte
+import ISO_32000_2_Syntax
+public import ISO_32000_2_Terms_and_definitions
+import Synchronization
+
+extension ISO.`32000`.`2`.Image.Color {
+
+    public enum Space: Sendable, Hashable {
+
+        case deviceGray
+
+        case deviceRGB
+
+        case deviceCMYK
+    }
+}
+
+extension ISO.`32000`.`2`.Image.Color.Space {
+
+    public var components: Int {
+        switch self {
+        case .deviceGray: 1
+        case .deviceRGB: 3
+        case .deviceCMYK: 4
+        }
+    }
+}

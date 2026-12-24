@@ -1,0 +1,13 @@
+import ASCII
+import Binary
+import Formatter
+import IEEE_754
+import ISO_32000_2_Character_sets_and_encodings
+public import ISO_32000_2_Terms_and_definitions
+import Standard_Library_Extensions
+
+extension ISO.`32000`.`2`.Syntax.Objects {
+
+    public enum NameObjects {}
+
+}
