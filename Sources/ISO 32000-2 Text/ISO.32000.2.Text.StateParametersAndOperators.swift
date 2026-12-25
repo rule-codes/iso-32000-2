@@ -4,11 +4,11 @@ import Space
 
 extension ISO.`32000`.`2`.Text {
 
-    public enum TextStateParametersAndOperators {}
+    public enum StateParametersAndOperators {}
 
 }
 
-extension ISO.`32000`.`2`.Text.TextStateParametersAndOperators {
+extension ISO.`32000`.`2`.Text.StateParametersAndOperators {
 
     @available(*, deprecated, message: "use ISO.`32000`.`2`.Text.Rendering.Mode")
     public typealias RenderingMode = ISO.`32000`.`2`.Text.Rendering.Mode

@@ -4,7 +4,7 @@ import Interval
 import Numeric
 import Quantizer
 
-extension ISO.`32000`.`2`.Graphics.GraphicsState {
+extension ISO.`32000`.`2`.Graphics.State {
 
     public enum Operator: Sendable, Hashable {
         case q

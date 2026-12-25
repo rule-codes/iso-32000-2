@@ -56,7 +56,7 @@ struct `ISO.32000.2.Text Metrics Tests` {
 
     @Test
     func `A displacement follows the formulas of 9.4.4`() {
-        let horizontal = ISO.`32000`.`2`.Text.TextObjects.Displacement.horizontal(
+        let horizontal = ISO.`32000`.`2`.Text.Objects.Displacement.horizontal(
             glyphWidth: 0.5,
             adjustment: 100,
             fontSize: 10,
@@ -66,7 +66,7 @@ struct `ISO.32000.2.Text Metrics Tests` {
             spacing: .applied
         )
         #expect(abs(horizontal - 3.5) < 1e-9)
-        let vertical = ISO.`32000`.`2`.Text.TextObjects.Displacement.vertical(
+        let vertical = ISO.`32000`.`2`.Text.Objects.Displacement.vertical(
             glyphHeight: 0.5,
             fontSize: 10,
             characterSpacing: 1,
