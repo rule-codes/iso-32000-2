@@ -3,6 +3,7 @@ import ISO_32000_2
 
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import ISO_32000_2_Terms_and_definitions
     import Byte
     import ISO_32000_2_Interactive_features
     import ISO_32000_2_Text
@@ -39,6 +40,12 @@ import ISO_32000_2
         func `the bytes of a document are one array and its objects`() {
             Self.record("Swift.Array.init(_:)", expected: 17) {
                 do { Benchmark.consume(try [Byte](ISO.`32000`.`2`.Document())) } catch {}
+            }
+        }
+        @Test
+        func `an outline is the returned array of its root items`() {
+            Self.record("ISO.`32000`.`2`.Outline.build(from:openToLevel:color:flags:)", expected: 1) {
+                Benchmark.consume(ISO.`32000`.`2`.Outline.build(from: [(level: 1, title: "a", pageIndex: 0, yPosition: 0)]))
             }
         }
     }

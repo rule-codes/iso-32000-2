@@ -49,13 +49,9 @@ extension Array where Element == Byte {
         _ string: some StringProtocol,
         encoding: E.Type
     ) {
-        let encoded = Self.encoded(
-            string,
-            encoding: encoding,
-            preservingControlChars: false
-        )
-        guard encoded.unencodable.isEmpty else { return nil }
-        self = encoded.bytes
+        let (bytes, unencodable) = Self.encodedToFirstUnencodable(string, encoding: encoding)
+        guard unencodable == nil else { return nil }
+        self = bytes
     }
 
     @inlinable
@@ -100,6 +96,20 @@ extension Array where Element == Byte {
             preservingControlChars: preservingControlChars
         ) { result.append($0) }
         return (result, unencodable)
+    }
+
+    @inlinable
+    package static func encodedToFirstUnencodable<E: ISO.`32000`.`2`.Encoding>(
+        _ string: some StringProtocol,
+        encoding: E.Type
+    ) -> (bytes: [Byte], unencodable: Unicode.Scalar?) {
+        var result: [Byte] = []
+        result.reserveCapacity(string.unicodeScalars.underestimatedCount)
+        for scalar in string.unicodeScalars {
+            guard let byte = E.encode(scalar) else { return (result, scalar) }
+            result.append(byte)
+        }
+        return (result, nil)
     }
 
     @inlinable

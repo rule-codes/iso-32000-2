@@ -28,7 +28,12 @@ extension ISO.`32000`.`2`.CarouselObjectSystem {
 
 extension ISO.`32000`.`2`.COS.Stream: CustomStringConvertible {
     public var description: String {
-        "\(dictionary) stream<\(data.count) bytes>"
+        var syntax: [Byte] = []
+        ISO.`32000`.`2`.COS.Dictionary.serialize(dictionary, into: &syntax)
+        syntax.append(contentsOf: " stream<".utf8.lazy.map(Byte.init(bitPattern:)))
+        syntax.append(contentsOf: "\(data.count)".utf8.lazy.map(Byte.init(bitPattern:)))
+        syntax.append(contentsOf: " bytes>".utf8.lazy.map(Byte.init(bitPattern:)))
+        return String(decoding: syntax, as: UTF8.self)
     }
 }
 
@@ -38,9 +43,25 @@ extension ISO.`32000`.`2`.COS.Stream: Binary.Serializable {
         _ stream: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        var dict = stream.dictionary
-        dict[.length] = .integer(Int64(stream.data.count))
-        ISO.`32000`.`2`.COS.Dictionary.serialize(dict, into: &buffer)
+        let length = ISO.`32000`.`2`.COS.Object.integer(Int64(stream.data.count))
+        var isLengthWritten = false
+
+        buffer.append(.ascii.lessThanSign)
+        buffer.append(.ascii.lessThanSign)
+
+        for (key, value) in stream.dictionary.sortedEntries where key != .length {
+            if !isLengthWritten && .length < key {
+                ISO.`32000`.`2`.COS.Dictionary.serialize(entry: .length, length, into: &buffer)
+                isLengthWritten = true
+            }
+            ISO.`32000`.`2`.COS.Dictionary.serialize(entry: key, value, into: &buffer)
+        }
+        if !isLengthWritten {
+            ISO.`32000`.`2`.COS.Dictionary.serialize(entry: .length, length, into: &buffer)
+        }
+
+        buffer.append(.ascii.greaterThanSign)
+        buffer.append(.ascii.greaterThanSign)
 
         buffer.append(contentsOf: "\nstream\n".utf8.lazy.map(Byte.init(bitPattern:)))
         buffer.append(contentsOf: stream.data)

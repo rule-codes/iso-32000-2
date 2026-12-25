@@ -64,6 +64,18 @@ struct `ISO.32000.2.Structure Tests` {
     }
 
     @Test
+    func `A stream writes its length in the place of its key`() {
+        let stream = ISO.`32000`.`2`.COS.Stream(
+            dictionary: [.type: .integer(2), .bBox: .integer(1), .length: .integer(99)],
+            data: [Byte(bitPattern: 0x41)]
+        )
+        #expect(
+            Self.written(ISO.`32000`.`2`.COS.Stream.serialize(_:into:), stream)
+                == "<< /BBox 1 /Length 1 /Type 2>>\nstream\nA\nendstream"
+        )
+    }
+
+    @Test
     func `A dictionary holds what it is given`() {
         let dictionary = ISO.`32000`.`2`.COS.Dictionary([.length: .integer(1)])
         #expect(dictionary == [.length: .integer(1)])

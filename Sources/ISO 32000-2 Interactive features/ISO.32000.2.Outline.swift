@@ -26,64 +26,32 @@ extension ISO.`32000`.`2`.Outline {
     ) -> Root {
         guard !headings.isEmpty else { return Root() }
 
-        var rootItems: [Item] = []
-        rootItems.reserveCapacity(headings.count)
-        var stack: [(level: Int, item: Item)] = []
-        stack.reserveCapacity(headings.count)
+        var next = headings.startIndex
+        func item() -> Item {
+            let heading = headings[next]
+            next += 1
 
-        for heading in headings {
-            let destination = ISO.`32000`.`2`.Destination.xyz(
-                page: heading.pageIndex,
-                left: nil,
-                top: heading.yPosition,
-                zoom: nil
-            )
+            var children: [Item] = []
+            while next < headings.endIndex && headings[next].level > heading.level {
+                children.append(item())
+            }
 
-            let item = Item(
+            return Item(
                 title: heading.title,
-                target: .destination(destination),
-                children: [],
+                target: .destination(
+                    .xyz(page: heading.pageIndex, left: nil, top: heading.yPosition, zoom: nil)
+                ),
+                children: children,
                 isOpen: heading.level <= Int(clamping: openToLevel),
                 color: color,
                 flags: flags
             )
-
-            while let last = stack.last, last.level >= heading.level {
-                let (_, child) = stack.removeLast()
-                if stack.isEmpty {
-                    rootItems.append(child)
-                } else {
-                    var (parentLevel, parentItem) = stack.removeLast()
-                    parentItem = Item(
-                        title: parentItem.title,
-                        target: parentItem.target,
-                        children: parentItem.children + [child],
-                        isOpen: parentItem.isOpen,
-                        color: parentItem.color,
-                        flags: parentItem.flags
-                    )
-                    stack.append((parentLevel, parentItem))
-                }
-            }
-
-            stack.append((heading.level, item))
         }
 
-        while let (_, child) = stack.popLast() {
-            if stack.isEmpty {
-                rootItems.append(child)
-            } else {
-                var (parentLevel, parentItem) = stack.removeLast()
-                parentItem = Item(
-                    title: parentItem.title,
-                    target: parentItem.target,
-                    children: parentItem.children + [child],
-                    isOpen: parentItem.isOpen,
-                    color: parentItem.color,
-                    flags: parentItem.flags
-                )
-                stack.append((parentLevel, parentItem))
-            }
+        var rootItems: [Item] = []
+        rootItems.reserveCapacity(headings.count)
+        while next < headings.endIndex {
+            rootItems.append(item())
         }
 
         return Root(items: rootItems)

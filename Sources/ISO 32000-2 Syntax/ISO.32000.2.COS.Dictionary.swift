@@ -66,13 +66,24 @@ extension ISO.`32000`.`2`.COS.Dictionary: Binary.Serializable {
         buffer.append(.ascii.lessThanSign)
 
         for (key, value) in dict.sortedEntries {
-            buffer.append(.ascii.space)
-            ISO.`32000`.`2`.COS.Name.serialize(key, into: &buffer)
-            buffer.append(.ascii.space)
-            ISO.`32000`.`2`.COS.Object.serialize(value, into: &buffer)
+            serialize(entry: key, value, into: &buffer)
         }
 
         buffer.append(.ascii.greaterThanSign)
         buffer.append(.ascii.greaterThanSign)
+    }
+}
+
+extension ISO.`32000`.`2`.COS.Dictionary {
+
+    static func serialize<Buffer: RangeReplaceableCollection>(
+        entry key: ISO.`32000`.`2`.COS.Name,
+        _ value: ISO.`32000`.`2`.COS.Object,
+        into buffer: inout Buffer
+    ) where Buffer.Element == Byte {
+        buffer.append(.ascii.space)
+        ISO.`32000`.`2`.COS.Name.serialize(key, into: &buffer)
+        buffer.append(.ascii.space)
+        ISO.`32000`.`2`.COS.Object.serialize(value, into: &buffer)
     }
 }

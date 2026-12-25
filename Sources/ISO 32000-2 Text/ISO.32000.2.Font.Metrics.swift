@@ -123,6 +123,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         return ISO.`32000`.`2`.FontDesign.Width(total)
     }
 
+    @inlinable
     public func width<Bytes: Swift::Collection>(
         of bytes: Bytes,
         atSize fontSize: ISO.`32000`.`2`.UserSpace.Size<1>

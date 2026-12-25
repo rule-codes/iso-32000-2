@@ -8,12 +8,14 @@ import Ownership
 extension ISO.`32000`.`2`.Font {
 
     public struct WinAnsi: Sendable {
+        @usableFromInline
         let font: ISO.`32000`.`2`.Font
     }
 }
 
 extension ISO.`32000`.`2`.Font.WinAnsi {
 
+    @inlinable
     public func width<Bytes: Swift::Collection>(
         of bytes: Bytes,
         atSize fontSize: ISO.`32000`.`2`.UserSpace.Size<1>
