@@ -197,6 +197,7 @@ let package = Package(
                 .target(name: "ISO 32000-2 Graphics"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
+                .product(name: "ISO 14496-22", package: "iso-14496-22"),
             ]
         ),
         .target(
