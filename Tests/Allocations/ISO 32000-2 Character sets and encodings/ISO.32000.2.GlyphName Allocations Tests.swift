@@ -117,7 +117,7 @@ import ISO_32000_2
         @Test
         func `WinAnsi bytes with controls are one array`() {
             Self.record("Array.init(winAnsi:controls:)", expected: 1) {
-                Benchmark.consume(try? [Byte](winAnsi: "a", controls: .preserved))
+                do { Benchmark.consume(try [Byte](winAnsi: "a", controls: .preserved)) } catch {}
             }
         }
 
@@ -131,7 +131,7 @@ import ISO_32000_2
         @Test
         func `bytes under an encoding with controls are one array`() {
             Self.record("Array.init(_:encoding:controls:)", expected: 1) {
-                Benchmark.consume(try? [Byte]("a", encoding: ISO.`32000`.`2`.WinAnsiEncoding.self, controls: .preserved))
+                do { Benchmark.consume(try [Byte]("a", encoding: ISO.`32000`.`2`.WinAnsiEncoding.self, controls: .preserved)) } catch {}
             }
         }
 
@@ -169,42 +169,42 @@ import ISO_32000_2
         @Test
         func `a WinAnsi code reads without a context`() {
             Self.record("ISO.`32000`.`2`.WinAnsiEncoding.Code.Serializable.init(winAnsi:)", expected: 0) {
-                Benchmark.consume(try? Code(winAnsi: CollectionOfOne(Byte(bitPattern: 65))))
+                do { Benchmark.consume(try Code(winAnsi: CollectionOfOne(Byte(bitPattern: 65)))) } catch {}
             }
         }
 
         @Test
         func `a PDFDoc code reads without a context`() {
             Self.record("ISO.`32000`.`2`.PDFDocEncoding.Code.Serializable.init(pdfDoc:)", expected: 0) {
-                Benchmark.consume(try? Code(pdfDoc: CollectionOfOne(Byte(bitPattern: 65))))
+                do { Benchmark.consume(try Code(pdfDoc: CollectionOfOne(Byte(bitPattern: 65)))) } catch {}
             }
         }
 
         @Test
         func `a Standard code reads without a context`() {
             Self.record("ISO.`32000`.`2`.StandardEncoding.Code.Serializable.init(standard:)", expected: 0) {
-                Benchmark.consume(try? Code(standard: CollectionOfOne(Byte(bitPattern: 65))))
+                do { Benchmark.consume(try Code(standard: CollectionOfOne(Byte(bitPattern: 65)))) } catch {}
             }
         }
 
         @Test
         func `a MacRoman code reads without a context`() {
             Self.record("ISO.`32000`.`2`.MacRomanEncoding.Code.Serializable.init(macRoman:)", expected: 0) {
-                Benchmark.consume(try? Code(macRoman: CollectionOfOne(Byte(bitPattern: 65))))
+                do { Benchmark.consume(try Code(macRoman: CollectionOfOne(Byte(bitPattern: 65)))) } catch {}
             }
         }
 
         @Test
         func `a Symbol code reads without a context`() {
             Self.record("ISO.`32000`.`2`.SymbolEncoding.Code.Serializable.init(symbol:)", expected: 0) {
-                Benchmark.consume(try? Code(symbol: CollectionOfOne(Byte(bitPattern: 65))))
+                do { Benchmark.consume(try Code(symbol: CollectionOfOne(Byte(bitPattern: 65)))) } catch {}
             }
         }
 
         @Test
         func `a ZapfDingbats code reads without a context`() {
             Self.record("ISO.`32000`.`2`.ZapfDingbatsEncoding.Code.Serializable.init(zapfDingbats:)", expected: 0) {
-                Benchmark.consume(try? Code(zapfDingbats: CollectionOfOne(Byte(bitPattern: 65))))
+                do { Benchmark.consume(try Code(zapfDingbats: CollectionOfOne(Byte(bitPattern: 65)))) } catch {}
             }
         }
     }

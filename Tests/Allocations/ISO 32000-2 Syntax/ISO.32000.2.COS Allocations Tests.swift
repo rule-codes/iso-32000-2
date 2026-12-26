@@ -103,7 +103,7 @@ import ISO_32000_2
         @Test
         func `a name is spelled as a value is`() {
             Self.record("ISO.`32000`.`2`.COS.Name.init(spellingOf:)", expected: 0) {
-                Benchmark.consume(try? ISO.`32000`.`2`.COS.Name(spellingOf: Spelling.a))
+                do { Benchmark.consume(try ISO.`32000`.`2`.COS.Name(spellingOf: Spelling.a)) } catch {}
             }
         }
 
