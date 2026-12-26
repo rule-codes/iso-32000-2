@@ -11,6 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/iso-32000-2", branch: "main")`
 - `.product(name: "ISO 32000-2", package: "iso-32000-2")`
 - `.product(name: "ISO 32000-2 Flate", package: "iso-32000-2")`, which needs `traits: ["Flate"]` on the `.package` line
+- `.product(name: "ISO 32000-2 PNG", package: "iso-32000-2")`, which needs `traits: ["PNG"]` on the `.package` line
 - `.product(name: "ISO 32000-2 Terms and definitions", package: "iso-32000-2")`
 - `.product(name: "ISO 32000-2 Syntax", package: "iso-32000-2")`
 - `.product(name: "ISO 32000-2 Graphics", package: "iso-32000-2")`
@@ -23,6 +24,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `ISO 32000-2` (library)
 - `ISO 32000-2 Flate` (library)
+- `ISO 32000-2 PNG` (library)
 - `ISO 32000-2 Terms and definitions` (library)
 - `ISO 32000-2 Syntax` (library)
 - `ISO 32000-2 Graphics` (library)
@@ -34,6 +36,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ## Traits
 
 - `Flate`
+- `PNG`
 
 ## Platforms
 

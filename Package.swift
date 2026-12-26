@@ -14,6 +14,7 @@ let package = Package(
     products: [
         .library(name: "ISO 32000-2", targets: ["ISO 32000-2"]),
         .library(name: "ISO 32000-2 Flate", targets: ["ISO 32000-2 Flate"]),
+        .library(name: "ISO 32000-2 PNG", targets: ["ISO 32000-2 PNG"]),
         .library(
             name: "ISO 32000-2 Terms and definitions",
             targets: ["ISO 32000-2 Terms and definitions"]
@@ -35,7 +36,8 @@ let package = Package(
         .trait(
             name: "Flate",
             description: "ISO 32000-2 Flate: FlateDecode stream compression, from ietf-rfc-1950."
-        )
+        ),
+        .trait(name: "PNG", description: "ISO 32000-2 PNG: images read from PNG files, from w3c-png."),
     ],
     dependencies: [
 
@@ -89,6 +91,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-1950", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
+        .package(url: "https://github.com/rule-codes/w3c-png", branch: "main"),
         .package(url: "https://github.com/rule-codes/iec", branch: "main"),
         .package(url: "https://github.com/rule-codes/iec-61966", branch: "main"),
         .package(url: "https://github.com/rule-codes/iec-61966-2-1", branch: "main"),
@@ -239,6 +242,18 @@ let package = Package(
                 .product(name: "IETF RFC 1950", package: "ietf-rfc-1950", condition: .when(traits: ["Flate"])),
             ]
         ),
+        .target(
+            name: "ISO 32000-2 PNG",
+            dependencies: [
+                .target(name: "ISO 32000-2"),
+                .target(name: "ISO 32000-2 Graphics"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["PNG"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["PNG"])),
+                .product(name: "IETF RFC 1950", package: "ietf-rfc-1950", condition: .when(traits: ["PNG"])),
+                .product(name: "ISO", package: "iso", condition: .when(traits: ["PNG"])),
+                .product(name: "W3C PNG", package: "w3c-png", condition: .when(traits: ["PNG"])),
+            ]
+        ),
         .testTarget(
             name: "ISO 32000-2 Character sets and encodings Tests",
             dependencies: [
@@ -269,6 +284,7 @@ let package = Package(
                 .target(name: "ISO 32000-2"),
                 .target(name: "ISO 32000-2 Text"),
                 .target(name: "ISO 32000-2 Flate"),
+                .target(name: "ISO 32000-2 PNG"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "IETF RFC 1950", package: "ietf-rfc-1950"),
