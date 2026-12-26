@@ -234,8 +234,6 @@ let package = Package(
                 .product(name: "ISO", package: "iso", condition: .when(traits: ["Flate"])),
                 .target(name: "ISO 32000-2"),
                 .target(name: "ISO 32000-2 Graphics"),
-                .product(name: "Byte", package: "byte", condition: .when(traits: ["Flate"])),
-                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Flate"])),
                 .target(name: "ISO 32000-2 Interactive features"),
                 .target(name: "ISO 32000-2 Terms and definitions"),
                 .product(name: "IETF RFC 1950", package: "ietf-rfc-1950", condition: .when(traits: ["Flate"])),
