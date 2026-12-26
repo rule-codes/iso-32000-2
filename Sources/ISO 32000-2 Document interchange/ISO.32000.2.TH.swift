@@ -2,35 +2,23 @@ public import Binary
 import Byte
 import ISO_32000_2_Syntax
 public import ISO_32000_2_Terms_and_definitions
+import Product_Macro
 import Standard_Library_Extensions
 
 extension ISO.`32000`.`2` {
 
+    @Memberwise
     public struct TH: Sendable, Hashable {
 
-        public var row: TH.Row
+        public var row: TH.Row = Row()
 
-        public var col: TH.Col
+        public var col: TH.Col = Col()
 
-        public var headers: [String]
+        public var headers: [String] = []
 
         public var scope: TH.Scope?
 
         public var short: String?
-
-        public init(
-            row: TH.Row = Row(),
-            col: TH.Col = Col(),
-            headers: [String] = [],
-            scope: TH.Scope? = nil,
-            short: String? = nil
-        ) {
-            self.row = row
-            self.col = col
-            self.headers = headers
-            self.scope = scope
-            self.short = short
-        }
     }
 }
 

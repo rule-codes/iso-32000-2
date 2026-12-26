@@ -2,9 +2,11 @@ public import ISO
 public import ISO_32000_2
 public import ISO_32000_2_Syntax
 import ISO_32000_2_Terms_and_definitions
+import Product_Macro
 
 extension ISO.`32000`.`2`.Document {
 
+    @Memberwise
     public struct Info: Sendable {
 
         public var title: String?
@@ -22,26 +24,6 @@ extension ISO.`32000`.`2`.Document {
         public var creationDate: ISO.`32000`.`2`.Date?
 
         public var modificationDate: ISO.`32000`.`2`.Date?
-
-        public init(
-            title: String? = nil,
-            author: String? = nil,
-            subject: String? = nil,
-            keywords: String? = nil,
-            creator: String? = nil,
-            producer: String? = nil,
-            creationDate: ISO.`32000`.`2`.Date? = nil,
-            modificationDate: ISO.`32000`.`2`.Date? = nil
-        ) {
-            self.title = title
-            self.author = author
-            self.subject = subject
-            self.keywords = keywords
-            self.creator = creator
-            self.producer = producer
-            self.creationDate = creationDate
-            self.modificationDate = modificationDate
-        }
     }
 }
 

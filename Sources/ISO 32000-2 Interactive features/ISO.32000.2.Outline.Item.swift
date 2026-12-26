@@ -4,38 +4,24 @@ public import IEC_61966
 public import IEC_61966_2_1
 import ISO_32000_2_Graphics
 public import ISO_32000_2_Terms_and_definitions
+import Product_Macro
 
 extension ISO.`32000`.`2`.Outline {
 
+    @Memberwise
     public struct Item: Sendable {
 
         public var title: String
 
         public var target: Target?
 
-        public var children: [Item]
+        public var children: [Item] = []
 
-        public var isOpen: Bool
+        public var isOpen: Bool = true
 
         public var color: IEC.`61966`.`2`.`1`.SRGB?
 
-        public var flags: ItemOptions
-
-        public init(
-            title: String,
-            target: Target? = nil,
-            children: [Item] = [],
-            isOpen: Bool = true,
-            color: IEC.`61966`.`2`.`1`.SRGB? = nil,
-            flags: ItemOptions = []
-        ) {
-            self.title = title
-            self.target = target
-            self.children = children
-            self.isOpen = isOpen
-            self.color = color
-            self.flags = flags
-        }
+        public var flags: ItemOptions = []
 
         public init(
             title: String,

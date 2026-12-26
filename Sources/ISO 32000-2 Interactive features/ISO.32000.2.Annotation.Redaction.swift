@@ -4,9 +4,11 @@ import IETF_RFC_5646
 import ISO_32000_2_Graphics
 import ISO_32000_2_Syntax
 public import ISO_32000_2_Terms_and_definitions
+import Product_Macro
 
 extension ISO.`32000`.`2`.Annotation {
 
+    @Memberwise
     public struct Redaction: Sendable, Hashable {
 
         public var quadPoints: [Geometry<Double, ISO.`32000`.`2`.UserSpace>.Quadrilateral]?
@@ -15,22 +17,8 @@ extension ISO.`32000`.`2`.Annotation {
 
         public var overlayText: String?
 
-        public var repeatText: Bool
+        public var repeatText: Bool = false
 
-        public var quadding: ISO.`32000`.`2`.Annotation.Text.Free.Quadding
-
-        public init(
-            quadPoints: [Geometry<Double, ISO.`32000`.`2`.UserSpace>.Quadrilateral]? = nil,
-            interiorColor: Color? = nil,
-            overlayText: String? = nil,
-            repeatText: Bool = false,
-            quadding: ISO.`32000`.`2`.Annotation.Text.Free.Quadding = .leftJustified
-        ) {
-            self.quadPoints = quadPoints
-            self.interiorColor = interiorColor
-            self.overlayText = overlayText
-            self.repeatText = repeatText
-            self.quadding = quadding
-        }
+        public var quadding: ISO.`32000`.`2`.Annotation.Text.Free.Quadding = .leftJustified
     }
 }

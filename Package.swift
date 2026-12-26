@@ -46,6 +46,7 @@ let package = Package(
 
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(
             url: "https://github.com/rule-codes/geometry",
             branch: "main",
@@ -135,6 +136,7 @@ let package = Package(
         .target(
             name: "ISO 32000-2 Graphics",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "ISO", package: "iso"),
                 .target(name: "ISO 32000-2"),
                 .product(name: "Byte", package: "byte"),
@@ -159,6 +161,7 @@ let package = Package(
         .target(
             name: "ISO 32000-2 Text",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Formatter", package: "formatter"),
@@ -181,6 +184,7 @@ let package = Package(
         .target(
             name: "ISO 32000-2 Interactive features",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "ISO", package: "iso"),
                 .target(name: "ISO 32000-2"),
                 .target(name: "ISO 32000-2 Text"),
@@ -206,6 +210,7 @@ let package = Package(
         .target(
             name: "ISO 32000-2 Document interchange",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .target(name: "ISO 32000-2 Terms and definitions"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),

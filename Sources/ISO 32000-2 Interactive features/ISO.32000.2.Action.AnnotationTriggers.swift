@@ -1,8 +1,10 @@
 import IETF_RFC_3986
 public import ISO_32000_2_Terms_and_definitions
+import Product_Macro
 
 extension ISO.`32000`.`2`.Action {
 
+    @Memberwise
     public struct AnnotationTriggers: Sendable, Hashable {
 
         public var cursorEnter: JavaScript?
@@ -24,29 +26,5 @@ extension ISO.`32000`.`2`.Action {
         public var pageVisible: JavaScript?
 
         public var pageInvisible: JavaScript?
-
-        public init(
-            cursorEnter: JavaScript? = nil,
-            cursorExit: JavaScript? = nil,
-            mouseDown: JavaScript? = nil,
-            mouseUp: JavaScript? = nil,
-            focus: JavaScript? = nil,
-            blur: JavaScript? = nil,
-            pageOpen: JavaScript? = nil,
-            pageClose: JavaScript? = nil,
-            pageVisible: JavaScript? = nil,
-            pageInvisible: JavaScript? = nil
-        ) {
-            self.cursorEnter = cursorEnter
-            self.cursorExit = cursorExit
-            self.mouseDown = mouseDown
-            self.mouseUp = mouseUp
-            self.focus = focus
-            self.blur = blur
-            self.pageOpen = pageOpen
-            self.pageClose = pageClose
-            self.pageVisible = pageVisible
-            self.pageInvisible = pageInvisible
-        }
     }
 }

@@ -1,37 +1,23 @@
 import Byte
 public import ISO_32000_2_Terms_and_definitions
+import Product_Macro
 
 extension ISO.`32000`.`2`.Text {
 
+    @Memberwise
     public struct Matrix: Sendable, Hashable {
 
-        public var a: Double
+        public var a: Double = 1
 
-        public var b: Double
+        public var b: Double = 0
 
-        public var c: Double
+        public var c: Double = 0
 
-        public var d: Double
+        public var d: Double = 1
 
-        public var e: Double
+        public var e: Double = 0
 
-        public var f: Double
-
-        public init(
-            a: Double = 1,
-            b: Double = 0,
-            c: Double = 0,
-            d: Double = 1,
-            e: Double = 0,
-            f: Double = 0
-        ) {
-            self.a = a
-            self.b = b
-            self.c = c
-            self.d = d
-            self.e = e
-            self.f = f
-        }
+        public var f: Double = 0
     }
 }
 

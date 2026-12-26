@@ -1,7 +1,9 @@
 public import ISO_32000_2_Terms_and_definitions
+import Product_Macro
 
 extension ISO.`32000`.`2`.Geospatial {
 
+    @Memberwise
     public struct Measure: Sendable, Hashable {
 
         public var bounds: [Double]?
@@ -17,23 +19,5 @@ extension ISO.`32000`.`2`.Geospatial {
         public var lpts: [Double]?
 
         public var pcsm: [Double]?
-
-        public init(
-            bounds: [Double]? = nil,
-            gcs: CoordinateSystem,
-            dcs: CoordinateSystem? = nil,
-            pdu: PreferredDisplayUnits? = nil,
-            gpts: [Double],
-            lpts: [Double]? = nil,
-            pcsm: [Double]? = nil
-        ) {
-            self.bounds = bounds
-            self.gcs = gcs
-            self.dcs = dcs
-            self.pdu = pdu
-            self.gpts = gpts
-            self.lpts = lpts
-            self.pcsm = pcsm
-        }
     }
 }

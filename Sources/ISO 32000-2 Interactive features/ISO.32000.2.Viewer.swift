@@ -1,56 +1,32 @@
 public import ISO_32000_2_Terms_and_definitions
+import Product_Macro
 
 extension ISO.`32000`.`2` {
 
+    @Memberwise
     public struct Viewer: Sendable, Hashable, Codable {
 
-        public var hideToolbar: Bool
+        public var hideToolbar: Bool = false
 
-        public var hideMenubar: Bool
+        public var hideMenubar: Bool = false
 
-        public var hideWindowUI: Bool
+        public var hideWindowUI: Bool = false
 
-        public var fitWindow: Bool
+        public var fitWindow: Bool = false
 
-        public var centerWindow: Bool
+        public var centerWindow: Bool = false
 
-        public var displayDocTitle: Bool
+        public var displayDocTitle: Bool = false
 
-        public var nonFullScreenPageMode: ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.NonFullScreenPageMode
+        public var nonFullScreenPageMode: ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.NonFullScreenPageMode = .useNone
 
-        public var direction: ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.Direction
+        public var direction: ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.Direction = .leftToRight
 
-        public var view: View
+        public var view: View = .init()
 
-        public var print: Print
+        public var print: Print = .init()
 
-        public var enforce: [ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.EnforceableSetting]
-
-        public init(
-            hideToolbar: Bool = false,
-            hideMenubar: Bool = false,
-            hideWindowUI: Bool = false,
-            fitWindow: Bool = false,
-            centerWindow: Bool = false,
-            displayDocTitle: Bool = false,
-            nonFullScreenPageMode: ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.NonFullScreenPageMode = .useNone,
-            direction: ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.Direction = .leftToRight,
-            view: View = .init(),
-            print: Print = .init(),
-            enforce: [ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.EnforceableSetting] = []
-        ) {
-            self.hideToolbar = hideToolbar
-            self.hideMenubar = hideMenubar
-            self.hideWindowUI = hideWindowUI
-            self.fitWindow = fitWindow
-            self.centerWindow = centerWindow
-            self.displayDocTitle = displayDocTitle
-            self.nonFullScreenPageMode = nonFullScreenPageMode
-            self.direction = direction
-            self.view = view
-            self.print = print
-            self.enforce = enforce
-        }
+        public var enforce: [ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.EnforceableSetting] = []
     }
 }
 

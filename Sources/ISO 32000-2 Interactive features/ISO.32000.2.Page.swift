@@ -5,12 +5,14 @@ public import ISO_32000_2_Graphics
 public import ISO_32000_2_Syntax
 public import ISO_32000_2_Terms_and_definitions
 public import ISO_32000_2_Text
+import Product_Macro
 
 extension ISO.`32000`.`2` {
 
+    @Memberwise
     public struct Page: Sendable {
 
-        public var mediaBox: ISO.`32000`.`2`.UserSpace.Rectangle
+        public var mediaBox: ISO.`32000`.`2`.UserSpace.Rectangle = .a4
 
         public var cropBox: ISO.`32000`.`2`.UserSpace.Rectangle?
 
@@ -22,33 +24,11 @@ extension ISO.`32000`.`2` {
 
         public var rotation: Angle.Degree.Value<Double>?
 
-        public var contents: [ISO.`32000`.`2`.Content.Stream]
+        public var contents: [ISO.`32000`.`2`.Content.Stream] = []
 
-        public var resources: ISO.`32000`.`2`.Resources
+        public var resources: ISO.`32000`.`2`.Resources = ISO.`32000`.`2`.Resources()
 
-        public var annotations: [ISO.`32000`.`2`.Annotation]
-
-        public init(
-            mediaBox: ISO.`32000`.`2`.UserSpace.Rectangle = .a4,
-            cropBox: ISO.`32000`.`2`.UserSpace.Rectangle? = nil,
-            bleedBox: ISO.`32000`.`2`.UserSpace.Rectangle? = nil,
-            trimBox: ISO.`32000`.`2`.UserSpace.Rectangle? = nil,
-            artBox: ISO.`32000`.`2`.UserSpace.Rectangle? = nil,
-            rotation: Angle.Degree.Value<Double>? = nil,
-            contents: [ISO.`32000`.`2`.Content.Stream] = [],
-            resources: ISO.`32000`.`2`.Resources = ISO.`32000`.`2`.Resources(),
-            annotations: [ISO.`32000`.`2`.Annotation] = []
-        ) {
-            self.mediaBox = mediaBox
-            self.cropBox = cropBox
-            self.bleedBox = bleedBox
-            self.trimBox = trimBox
-            self.artBox = artBox
-            self.rotation = rotation
-            self.contents = contents
-            self.resources = resources
-            self.annotations = annotations
-        }
+        public var annotations: [ISO.`32000`.`2`.Annotation] = []
 
         public init(
             mediaBox: ISO.`32000`.`2`.UserSpace.Rectangle = .a4,
