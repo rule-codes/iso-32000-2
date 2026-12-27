@@ -3,6 +3,7 @@ import Cardinal
 import Geometry
 import ISO
 import ISO_32000_2
+import ISO_32000_2_Graphics
 import ISO_32000_2_Interactive_features
 import ISO_32000_2_Syntax
 import ISO_32000_2_Terms_and_definitions
@@ -21,6 +22,37 @@ struct `ISO.32000.2.Annotation Tests` {
         #expect(!Annotation.Subtype.link.isMarkup && !Annotation.Subtype.widget.isMarkup)
         #expect(Annotation.Subtype.text.isMarkup && Annotation.Subtype.redact.isMarkup)
         #expect(Annotation.Subtype.allCases.filter(\.isTextMarkup) == [.highlight, .underline, .squiggly, .strikeOut])
+    }
+
+    @Test
+    func `Each content is of one subtype, and all but a link are refused by the writer`() {
+        let contents: [(Annotation.Content, Annotation.Subtype)] = [
+            (.text(.init()), .text),
+            (.freeText(.init(defaultAppearance: "")), .freeText),
+            (.line(.init(startX: 0, startY: 0, endX: 0, endY: 0)), .line),
+            (.shape(.init(kind: .square)), .square),
+            (.shape(.init(kind: .circle)), .circle),
+            (.poly(.init(kind: .polygon, vertices: [])), .polygon),
+            (.poly(.init(kind: .polyLine, vertices: [])), .polyLine),
+            (.textMarkup(.init(kind: .highlight(.transparent), quadPoints: [])), .highlight),
+            (.textMarkup(.init(kind: .underline, quadPoints: [])), .underline),
+            (.textMarkup(.init(kind: .strikeOut, quadPoints: [])), .strikeOut),
+            (.textMarkup(.init(kind: .squiggly, quadPoints: [])), .squiggly),
+            (.caret(.init()), .caret),
+            (.stamp(.init()), .stamp),
+            (.ink(.init(inkList: [])), .ink),
+            (.popup(.init()), .popup),
+            (.fileAttachment(.init()), .fileAttachment),
+            (.redaction(.init()), .redact),
+            (.widget(.init()), .widget),
+        ]
+        for (content, subtype) in contents {
+            #expect(content.subtype == subtype)
+            let page = ISO.`32000`.`2`.Page(annotations: [Annotation(rect: .a4, content: content)])
+            #expect(throws: ISO.`32000`.`2`.Writer.Error.unsupportedAnnotation(subtype)) {
+                try [Byte](ISO.`32000`.`2`.Document(pages: [page]))
+            }
+        }
     }
 
     @Test

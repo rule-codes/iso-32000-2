@@ -978,9 +978,9 @@ extension ISO.`32000`.`2`.Writer {
     private func toUnicodeCMap(glyphs: Set<UInt16>, embedded: ISO.`32000`.`2`.Font.Embedded) -> [Byte] {
         var scalarOfGlyph: [UInt16: Unicode.Scalar] = [:]
         for (value, glyph) in embedded.fontFile.cmap.unicodeMapping where glyphs.contains(glyph) {
-            guard let scalar = Unicode.Scalar(value) else { continue }
-            if let known = scalarOfGlyph[glyph], known <= scalar { continue }
-            scalarOfGlyph[glyph] = scalar
+            if let scalar = Unicode.Scalar(value), scalarOfGlyph[glyph].map({ scalar < $0 }) ?? true {
+                scalarOfGlyph[glyph] = scalar
+            }
         }
 
         func hex(_ value: UInt16) -> String {

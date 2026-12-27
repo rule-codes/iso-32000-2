@@ -2,6 +2,7 @@ import Byte
 import Foundation
 import Geometry
 import ISO
+import ISO_14496_22
 import ISO_32000_2
 import ISO_32000_2_Graphics
 import ISO_32000_2_Interactive_features
@@ -111,6 +112,50 @@ struct `ISO.32000.2.Writer Content Tests` {
         resources.addFont(font)
         let text = try Self.written([.init(content: stream, resources: resources)])
         #expect(text.contains("/Type0"))
+    }
+
+    static func shown(_ text: String, in bytes: [UInt8]) throws -> (font: ISO.`32000`.`2`.Font, text: String) {
+        let font = try ISO.`32000`.`2`.Font(data: bytes.map { Byte(bitPattern: $0) }, resourceName: try .init("F98"))
+        let stream = try ISO.`32000`.`2`.Content.Stream { builder in
+            builder.setFont(font, size: .init(.init(12)))
+            try builder.showText(text)
+        }
+        return (font, try Self.written([.init(content: stream)]))
+    }
+
+    @Test
+    func `A subset font maps each code to its glyph, its width and its character`() throws {
+        let data = try #require(`Lato Regular`.bytes)
+        let (font, text) = try Self.shown("A", in: Array(data))
+        let embedded = try #require(font.embeddedSource)
+        let glyph = try #require(embedded.glyph(of: "A"))
+        let advance = Int(embedded.fontFile.hmtx.advanceWidth(for: glyph)) * 1000 / embedded.metrics.unitsPerEm.count
+        #expect(text.contains("/W [\(glyph) [\(advance)]]"))
+        #expect(text.contains("<< /Length \(2 * (Int(glyph) + 1))>>"))
+        let code = String(glyph, radix: 16, uppercase: true)
+        #expect(text.contains("1 beginbfchar\n<\(String(repeating: "0", count: 4 - code.count))\(code)> <0041>\nendbfchar\n"))
+    }
+
+    @Test
+    func `A font without outlines to subset is embedded whole`() throws {
+        var bytes = Array(try #require(`Lato Regular`.bytes))
+        let tag = try #require(bytes.firstRange(of: Array("glyf".utf8)))
+        bytes.replaceSubrange(tag, with: Array("glyx".utf8))
+        let (_, text) = try Self.shown("A", in: bytes)
+        #expect(text.contains("/Length1 \(bytes.count)"))
+        #expect(text.contains("/CIDToGIDMap /Identity"))
+    }
+
+    @Test
+    func `A glyph of two characters is read back as the lower one`() throws {
+        var bytes = Array(try #require(`Lato Regular`.bytes))
+        let deltas = bytes.ranges(of: [0xFF, 0xE3, 0xFF, 0xC2])
+        #expect(deltas.count == 2)
+        for range in deltas { bytes.replaceSubrange(range, with: [0xFF, 0xE3, 0xFF, 0x63]) }
+        let (font, text) = try Self.shown("\u{C1}", in: bytes)
+        let embedded = try #require(font.embeddedSource)
+        #expect(embedded.glyph(of: "\u{C1}") == embedded.glyph(of: "A"))
+        #expect(text.contains("> <0041>\nendbfchar"))
     }
 
     #if Flate
