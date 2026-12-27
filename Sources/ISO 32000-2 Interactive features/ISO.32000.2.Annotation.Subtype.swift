@@ -2,7 +2,7 @@ import Geometry
 import IETF_RFC_3986
 import IETF_RFC_5646
 import ISO_32000_2_Graphics
-public import ISO_32000_2_Syntax
+import ISO_32000_2_Syntax
 public import ISO_32000_2_Terms_and_definitions
 
 extension ISO.`32000`.`2`.Annotation {
@@ -90,15 +90,6 @@ extension ISO.`32000`.`2`.Annotation.Subtype {
 
         default:
             return false
-        }
-    }
-
-    public var name: ISO.`32000`.`2`.COS.Name {
-
-        do throws(ISO.`32000`.`2`.COS.Name.Error) {
-            return try ISO.`32000`.`2`.COS.Name(rawValue)
-        } catch {
-            preconditionFailure("An annotation subtype raw value is a valid PDF name: \(error)")
         }
     }
 }

@@ -81,8 +81,8 @@ extension ISO.`32000`.`2`.Writer {
                 fontRefs[name] = fontRef
             } else {
 
-                let objNum = state.nextObjectNumber()
-                fontRefs[name] = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: objNum)))
+                let reference = state.nextReference()
+                fontRefs[name] = reference
 
                 var fontDict = ISO.`32000`.`2`.COS.Dictionary()
                 fontDict[.type] = .name(.font)
@@ -93,15 +93,14 @@ extension ISO.`32000`.`2`.Writer {
                     fontDict[.encoding] = .name(.winAnsiEncoding)
                 }
 
-                state.objectOffsets[objNum] = buffer.count - state.origin
-                writeIndirectObject(objNum, object: .dictionary(fontDict), into: &buffer)
+                write(.dictionary(fontDict), as: reference, state: &state, into: &buffer)
             }
         }
 
         var imageRefs: [ISO.`32000`.`2`.COS.Name: ISO.`32000`.`2`.COS.IndirectReference] = [:]
         for (name, image) in allImages.sorted(by: { $0.key < $1.key }) {
-            let objNum = state.nextObjectNumber()
-            imageRefs[name] = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: objNum)))
+            let reference = state.nextReference()
+            imageRefs[name] = reference
 
             var imageDict = ISO.`32000`.`2`.COS.Dictionary()
             imageDict[.type] = .name(.xObject)
@@ -130,8 +129,8 @@ extension ISO.`32000`.`2`.Writer {
             }
 
             if let softMask = image.softMask {
-                let maskNum = state.nextObjectNumber()
-                imageDict[.sMask] = .reference(ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: maskNum))))
+                let maskRef = state.nextReference()
+                imageDict[.sMask] = .reference(maskRef)
 
                 var maskDict = ISO.`32000`.`2`.COS.Dictionary()
                 maskDict[.type] = .name(.xObject)
@@ -143,13 +142,11 @@ extension ISO.`32000`.`2`.Writer {
                 maskDict[.filter] = .name(.flateDecode)
 
                 let maskStream = ISO.`32000`.`2`.COS.Stream(dictionary: maskDict, data: softMask)
-                state.objectOffsets[maskNum] = buffer.count - state.origin
-                writeIndirectObject(maskNum, object: .stream(maskStream), into: &buffer)
+                write(.stream(maskStream), as: maskRef, state: &state, into: &buffer)
             }
 
             let stream = ISO.`32000`.`2`.COS.Stream(dictionary: imageDict, data: image.data)
-            state.objectOffsets[objNum] = buffer.count - state.origin
-            writeIndirectObject(objNum, object: .stream(stream), into: &buffer)
+            write(.stream(stream), as: reference, state: &state, into: &buffer)
         }
 
         var contentRefs: [[ISO.`32000`.`2`.COS.IndirectReference]] = []
@@ -158,8 +155,8 @@ extension ISO.`32000`.`2`.Writer {
             var pageContentRefs: [ISO.`32000`.`2`.COS.IndirectReference] = []
             pageContentRefs.reserveCapacity(page.contents.count)
             for content in page.contents {
-                let objNum = state.nextObjectNumber()
-                pageContentRefs.append(ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: objNum))))
+                let reference = state.nextReference()
+                pageContentRefs.append(reference)
 
                 var streamData = content.data
                 var streamDict = ISO.`32000`.`2`.COS.Dictionary()
@@ -174,20 +171,18 @@ extension ISO.`32000`.`2`.Writer {
                 }
 
                 let stream = ISO.`32000`.`2`.COS.Stream(dictionary: streamDict, data: streamData)
-                state.objectOffsets[objNum] = buffer.count - state.origin
-                writeIndirectObject(objNum, object: .stream(stream), into: &buffer)
+                write(.stream(stream), as: reference, state: &state, into: &buffer)
             }
             contentRefs.append(pageContentRefs)
         }
 
-        let pagesObjNum = state.nextObjectNumber()
-        let pagesRef = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: pagesObjNum)))
+        let pagesRef = state.nextReference()
 
         var pageRefs: [ISO.`32000`.`2`.COS.IndirectReference] = []
         pageRefs.reserveCapacity(document.pages.count)
         for _ in document.pages {
-            let objNum = state.nextObjectNumber()
-            pageRefs.append(ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: objNum))))
+            let reference = state.nextReference()
+            pageRefs.append(reference)
         }
 
         var annotRefs: [[ISO.`32000`.`2`.COS.IndirectReference]] = []
@@ -196,12 +191,12 @@ extension ISO.`32000`.`2`.Writer {
             var pageAnnotRefs: [ISO.`32000`.`2`.COS.IndirectReference] = []
             pageAnnotRefs.reserveCapacity(page.annotations.count)
             for annotation in page.annotations {
-                let objNum = state.nextObjectNumber()
-                pageAnnotRefs.append(ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: objNum))))
+                let reference = state.nextReference()
+                pageAnnotRefs.append(reference)
 
                 var annotDict = ISO.`32000`.`2`.COS.Dictionary()
                 annotDict[.type] = .name(.annot)
-                annotDict[.subtype] = .name(annotation.subtype.name)
+                annotDict[.subtype] = try .name(ISO.`32000`.`2`.COS.Name(of: annotation.subtype))
                 annotDict[.rect] = ISO.`32000`.`2`.COS.Object(annotation.rect)
 
                 if let contents = annotation.contents {
@@ -242,7 +237,7 @@ extension ISO.`32000`.`2`.Writer {
                     annotDict[.nonStrokingAlpha] = .real(fillOpacity)
                 }
                 if let blendMode = annotation.blendMode {
-                    annotDict[.bm] = .name(Self.name(blendMode))
+                    annotDict[.bm] = try .name(ISO.`32000`.`2`.COS.Name(of: blendMode))
                 }
                 if let language = annotation.language {
                     annotDict[.lang] = .string(ISO.`32000`.`2`.COS.StringValue(language.value))
@@ -256,7 +251,7 @@ extension ISO.`32000`.`2`.Writer {
                     )
                 }
                 if let appearanceState = annotation.appearanceState {
-                    annotDict[.appearanceState] = try .name(Self.name(given: appearanceState))
+                    annotDict[.appearanceState] = try .name(ISO.`32000`.`2`.COS.Name(given: appearanceState))
                 }
 
                 switch annotation.content {
@@ -275,7 +270,7 @@ extension ISO.`32000`.`2`.Writer {
                     }
 
                     if link.highlightMode != .invert {
-                        annotDict[.h] = .name(Self.name(link.highlightMode))
+                        annotDict[.h] = try .name(ISO.`32000`.`2`.COS.Name(of: link.highlightMode))
                     }
                     if let quadPoints = link.quadPoints {
                         annotDict[.quadPoints] = .array(
@@ -292,15 +287,15 @@ extension ISO.`32000`.`2`.Writer {
                     throw .unsupportedAnnotation(annotation.subtype)
                 }
 
-                state.objectOffsets[objNum] = buffer.count - state.origin
-                writeIndirectObject(objNum, object: .dictionary(annotDict), into: &buffer)
+                write(.dictionary(annotDict), as: reference, state: &state, into: &buffer)
             }
             annotRefs.append(pageAnnotRefs)
         }
 
-        for (i, page) in document.pages.enumerated() {
-            let pageRef = pageRefs[i]
-
+        for ((page, resources), (pageRef, (contents, annotations))) in zip(
+            zip(document.pages, pageResources),
+            zip(pageRefs, zip(contentRefs, annotRefs))
+        ) {
             var pageDict = ISO.`32000`.`2`.COS.Dictionary()
             pageDict[.type] = .name(.page)
             pageDict[.parent] = .reference(pagesRef)
@@ -326,17 +321,16 @@ extension ISO.`32000`.`2`.Writer {
                 pageDict[.rotate] = .integer(Int64(rotation.underlying))
             }
 
-            if contentRefs[i].count == 1 {
-                pageDict[.contents] = .reference(contentRefs[i][0])
-            } else if contentRefs[i].count > 1 {
-                pageDict[.contents] = .array(contentRefs[i].map { .reference($0) })
+            if contents.count > 1 {
+                pageDict[.contents] = .array(contents.map { .reference($0) })
+            } else if let content = contents.first {
+                pageDict[.contents] = .reference(content)
             }
 
-            if !annotRefs[i].isEmpty {
-                pageDict[.annots] = .array(annotRefs[i].map { .reference($0) })
+            if !annotations.isEmpty {
+                pageDict[.annots] = .array(annotations.map { .reference($0) })
             }
 
-            let resources = pageResources[i]
             var resourcesDict = ISO.`32000`.`2`.COS.Dictionary()
 
             if !resources.fonts.isEmpty {
@@ -372,12 +366,7 @@ extension ISO.`32000`.`2`.Writer {
 
             pageDict[.resources] = .dictionary(resourcesDict)
 
-            state.objectOffsets[pageRef.objectNumber] = buffer.count - state.origin
-            writeIndirectObject(
-                pageRef.objectNumber,
-                object: .dictionary(pageDict),
-                into: &buffer
-            )
+            write(.dictionary(pageDict), as: pageRef, state: &state, into: &buffer)
         }
 
         var pagesDict = ISO.`32000`.`2`.COS.Dictionary()
@@ -385,15 +374,14 @@ extension ISO.`32000`.`2`.Writer {
         pagesDict[.kids] = .array(pageRefs.map { .reference($0) })
         pagesDict[.count] = .integer(Int64(document.pages.count))
 
-        state.objectOffsets[pagesObjNum] = buffer.count - state.origin
-        writeIndirectObject(pagesObjNum, object: .dictionary(pagesDict), into: &buffer)
+        write(.dictionary(pagesDict), as: pagesRef, state: &state, into: &buffer)
 
         var outlineRef: ISO.`32000`.`2`.COS.IndirectReference?
         if let outline = document.outline, !outline.isEmpty {
             outlineRef = try writeOutline(outline, pageRefs: pageRefs, state: &state, into: &buffer)
         }
 
-        let catalogObjNum = state.nextObjectNumber()
+        let catalogRef = state.nextReference()
         var catalogDict = ISO.`32000`.`2`.COS.Dictionary()
         catalogDict[.type] = .name(.catalog)
         catalogDict[.pages] = .reference(pagesRef)
@@ -403,16 +391,15 @@ extension ISO.`32000`.`2`.Writer {
         }
 
         if let viewer = document.viewer, viewer != .default {
-            catalogDict[.viewerPreferences] = .dictionary(viewerPreferences(viewer))
+            catalogDict[.viewerPreferences] = try .dictionary(viewerPreferences(viewer))
         }
 
-        state.objectOffsets[catalogObjNum] = buffer.count - state.origin
-        writeIndirectObject(catalogObjNum, object: .dictionary(catalogDict), into: &buffer)
+        write(.dictionary(catalogDict), as: catalogRef, state: &state, into: &buffer)
 
         var infoRef: ISO.`32000`.`2`.COS.IndirectReference?
         if let info = document.info {
-            let infoObjNum = state.nextObjectNumber()
-            infoRef = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: infoObjNum)))
+            let reference = state.nextReference()
+            infoRef = reference
 
             var infoDict = ISO.`32000`.`2`.COS.Dictionary()
             if let title = info.title {
@@ -440,16 +427,15 @@ extension ISO.`32000`.`2`.Writer {
                 infoDict[.modDate] = .string(ISO.`32000`.`2`.COS.StringValue(date.description))
             }
 
-            state.objectOffsets[infoObjNum] = buffer.count - state.origin
-            writeIndirectObject(infoObjNum, object: .dictionary(infoDict), into: &buffer)
+            write(.dictionary(infoDict), as: reference, state: &state, into: &buffer)
         }
 
-        let xrefOffset = buffer.count - state.origin
+        let xrefOffset = state.offset(of: buffer.count)
         writeXref(state: state, into: &buffer)
 
         writeTrailer(
             size: state.objectCount + 1,
-            rootRef: ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: catalogObjNum))),
+            rootRef: catalogRef,
             infoRef: infoRef,
             xrefOffset: xrefOffset,
             into: &buffer
@@ -469,12 +455,14 @@ extension ISO.`32000`.`2`.Writer {
         buffer.append(contentsOf: "\(version.header)\n".utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
-    private func writeIndirectObject<Buffer: RangeReplaceableCollection>(
-        _ objectNumber: Int,
-        object: ISO.`32000`.`2`.COS.Object,
+    private func write<Buffer: RangeReplaceableCollection>(
+        _ object: ISO.`32000`.`2`.COS.Object,
+        as reference: ISO.`32000`.`2`.COS.IndirectReference,
+        state: inout State,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(contentsOf: "\(objectNumber) 0 obj\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        state.offsets[reference.objectNumber] = state.offset(of: buffer.count)
+        buffer.append(contentsOf: "\(reference.objectNumber) 0 obj\n".utf8.lazy.map(Byte.init(bitPattern:)))
         ISO.`32000`.`2`.COS.serialize(object, into: &buffer)
         buffer.append(contentsOf: "\nendobj\n".utf8.lazy.map(Byte.init(bitPattern:)))
     }
@@ -488,10 +476,9 @@ extension ISO.`32000`.`2`.Writer {
 
         buffer.append(contentsOf: "0000000000 65535 f \n".utf8.lazy.map(Byte.init(bitPattern:)))
 
-        let objectNumbers = 1...state.objectCount
-        for i in objectNumbers {
+        for index in 0..<state.objectCount {
             var offset = 0
-            if let written = state.objectOffsets[i] { offset = written }
+            if let written = state.offsets[index + 1] { offset = written }
             var offsetStr = Swift::String(offset)
             while offsetStr.count < 10 {
                 offsetStr = "0" + offsetStr
@@ -508,149 +495,65 @@ extension ISO.`32000`.`2`.Writer {
         into buffer: inout Buffer
     ) throws(Error) -> ISO.`32000`.`2`.COS.IndirectReference where Buffer.Element == Byte {
 
-        let outlineObjNum = state.nextObjectNumber()
-        let outlineRef = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: outlineObjNum)))
+        let outlineRef = state.nextReference()
 
-        func itemCount(_ items: [ISO.`32000`.`2`.Outline.Item]) -> Int {
-            items.reduce(items.count) { total, item in total + itemCount(item.children) }
-        }
-        let totalItems = itemCount(outline.items)
-        var itemObjNums: [Int] = []
-        itemObjNums.reserveCapacity(totalItems)
-        var allItems: [ISO.`32000`.`2`.Outline.Item] = []
-        allItems.reserveCapacity(totalItems)
-
-        func assignObjectNumbers(_ items: [ISO.`32000`.`2`.Outline.Item]) {
-            for item in items {
-                let objNum = state.nextObjectNumber()
-                itemObjNums.append(objNum)
-                allItems.append(item)
-                if !item.children.isEmpty {
-                    assignObjectNumbers(item.children)
-                }
+        func numbered(_ items: [ISO.`32000`.`2`.Outline.Item]) -> [Entry] {
+            items.map { item in
+                let reference = state.nextReference()
+                return Entry(reference: reference, item: item, children: numbered(item.children))
             }
         }
-        assignObjectNumbers(outline.items)
-
-        var flatItems: [OutlineFlatItem] = []
-        flatItems.reserveCapacity(totalItems)
-        var currentIndex = 0
-
-        func buildFlatList(_ items: [ISO.`32000`.`2`.Outline.Item], parentObjNum: Int) {
-
-            var siblingObjNums: [Int] = []
-            siblingObjNums.reserveCapacity(items.count)
-            var tempIndex = currentIndex
-            for item in items {
-                siblingObjNums.append(itemObjNums[tempIndex])
-                tempIndex += 1
-                tempIndex += countDescendants(item)
-            }
-
-            for (i, item) in items.enumerated() {
-                let myObjNum = itemObjNums[currentIndex]
-                currentIndex += 1
-
-                let prevObjNum = i > 0 ? siblingObjNums[i - 1] : nil
-                let nextObjNum = i < items.index(before: items.endIndex) ? siblingObjNums[i + 1] : nil
-
-                var firstChildObjNum: Int? = nil
-                var lastChildObjNum: Int? = nil
-                if !item.children.isEmpty {
-                    firstChildObjNum = itemObjNums[currentIndex]
-
-                    var lastChildIndex = currentIndex
-                    for (j, child) in item.children.enumerated() {
-                        if j == item.children.index(before: item.children.endIndex) {
-                            lastChildObjNum = itemObjNums[lastChildIndex]
-                        }
-                        lastChildIndex += 1
-                        lastChildIndex += countDescendants(child)
-                    }
-                }
-
-                flatItems.append(
-                    OutlineFlatItem(
-                        item: item,
-                        objNum: myObjNum,
-                        parentObjNum: parentObjNum,
-                        prevObjNum: prevObjNum,
-                        nextObjNum: nextObjNum,
-                        firstChildObjNum: firstChildObjNum,
-                        lastChildObjNum: lastChildObjNum
-                    )
-                )
-
-                if !item.children.isEmpty {
-                    buildFlatList(item.children, parentObjNum: myObjNum)
-                }
-            }
-        }
-
-        func countDescendants(_ item: ISO.`32000`.`2`.Outline.Item) -> Int {
-            var count = 0
-            for child in item.children {
-                count += 1
-                count += countDescendants(child)
-            }
-            return count
-        }
-
-        buildFlatList(outline.items, parentObjNum: outlineObjNum)
+        let entries = numbered(outline.items)
 
         var outlineDict = ISO.`32000`.`2`.COS.Dictionary()
         outlineDict[.type] = .name(.outlines)
 
-        if !outline.items.isEmpty {
-            outlineDict[.first] = .reference(
-                ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: itemObjNums[0])))
-            )
-
-            var lastTopLevelIndex = 0
-            for (i, item) in outline.items.enumerated() {
-                if i == outline.items.index(before: outline.items.endIndex) {
-                    break
-                }
-                lastTopLevelIndex += 1
-                lastTopLevelIndex += countDescendants(item)
-            }
-            outlineDict[.last] = .reference(
-                ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: itemObjNums[lastTopLevelIndex])))
-            )
+        if let first = entries.first, let last = entries.last {
+            outlineDict[.first] = .reference(first.reference)
+            outlineDict[.last] = .reference(last.reference)
         }
 
         outlineDict[.count] = .integer(Int64(outline.count))
 
-        state.objectOffsets[outlineObjNum] = buffer.count - state.origin
-        writeIndirectObject(outlineObjNum, object: .dictionary(outlineDict), into: &buffer)
+        write(.dictionary(outlineDict), as: outlineRef, state: &state, into: &buffer)
 
-        for fi in flatItems {
+        try write(entries, parent: outlineRef, pageRefs: pageRefs, state: &state, into: &buffer)
+
+        return outlineRef
+    }
+
+    private func write<Buffer: RangeReplaceableCollection>(
+        _ entries: [Entry],
+        parent: ISO.`32000`.`2`.COS.IndirectReference,
+        pageRefs: [ISO.`32000`.`2`.COS.IndirectReference],
+        state: inout State,
+        into buffer: inout Buffer
+    ) throws(Error) where Buffer.Element == Byte {
+        var previous: ISO.`32000`.`2`.COS.IndirectReference?
+        var following = entries[...]
+        while let entry = following.popFirst() {
             var itemDict = ISO.`32000`.`2`.COS.Dictionary()
-            itemDict[.title] = .string(ISO.`32000`.`2`.COS.StringValue(fi.item.title))
-            itemDict[.parent] = .reference(
-                ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: fi.parentObjNum)))
-            )
+            itemDict[.title] = .string(ISO.`32000`.`2`.COS.StringValue(entry.item.title))
+            itemDict[.parent] = .reference(parent)
 
-            if let prev = fi.prevObjNum {
-                itemDict[.prev] = .reference(ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: prev))))
+            if let previous {
+                itemDict[.prev] = .reference(previous)
             }
-            if let next = fi.nextObjNum {
-                itemDict[.next] = .reference(ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: next))))
+            if let next = following.first {
+                itemDict[.next] = .reference(next.reference)
             }
-            if let first = fi.firstChildObjNum {
-                itemDict[.first] = .reference(ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: first))))
-            }
-            if let last = fi.lastChildObjNum {
-                itemDict[.last] = .reference(ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: last))))
+            if let first = entry.children.first, let last = entry.children.last {
+                itemDict[.first] = .reference(first.reference)
+                itemDict[.last] = .reference(last.reference)
             }
 
-            if !fi.item.children.isEmpty {
-                let descendantCount = fi.item.children.reduce(0) { $0 + $1.visibleDescendantCount }
-                let countValue = fi.item.isOpen ? descendantCount : -descendantCount
+            if !entry.item.children.isEmpty {
+                let descendantCount = entry.item.children.reduce(0) { $0 + $1.visibleDescendantCount }
+                let countValue = entry.item.isOpen ? descendantCount : -descendantCount
                 itemDict[.count] = .integer(Int64(countValue))
             }
 
-            if let target = fi.item.target {
+            if let target = entry.item.target {
                 switch target {
                 case .destination(let destination):
                     itemDict[.dest] = try serializeDestination(destination, pageRefs: pageRefs)
@@ -667,7 +570,7 @@ extension ISO.`32000`.`2`.Writer {
                 case .named(let action):
                     var actionDict = ISO.`32000`.`2`.COS.Dictionary()
                     actionDict[.s] = .name(.named)
-                    actionDict[.n] = .name(Self.name(action.name))
+                    actionDict[.n] = try .name(ISO.`32000`.`2`.COS.Name(of: action.name))
                     itemDict[.a] = .dictionary(actionDict)
 
                 case .javaScript(let action):
@@ -678,19 +581,18 @@ extension ISO.`32000`.`2`.Writer {
                 }
             }
 
-            if let color = fi.item.color {
+            if let color = entry.item.color {
                 itemDict[.c] = .array([.real(color.r), .real(color.g), .real(color.b)])
             }
 
-            if !fi.item.flags.isEmpty {
-                itemDict[.f] = .integer(fi.item.flags.integer)
+            if !entry.item.flags.isEmpty {
+                itemDict[.f] = .integer(entry.item.flags.integer)
             }
 
-            state.objectOffsets[fi.objNum] = buffer.count - state.origin
-            writeIndirectObject(fi.objNum, object: .dictionary(itemDict), into: &buffer)
+            write(.dictionary(itemDict), as: entry.reference, state: &state, into: &buffer)
+            try write(entry.children, parent: entry.reference, pageRefs: pageRefs, state: &state, into: &buffer)
+            previous = entry.reference
         }
-
-        return outlineRef
     }
 
     private static func resources(of page: ISO.`32000`.`2`.Page) -> ISO.`32000`.`2`.Resources {
@@ -706,7 +608,7 @@ extension ISO.`32000`.`2`.Writer {
         return resources
     }
 
-    private func viewerPreferences(_ viewer: ISO.`32000`.`2`.Viewer) -> ISO.`32000`.`2`.COS.Dictionary {
+    private func viewerPreferences(_ viewer: ISO.`32000`.`2`.Viewer) throws(Error) -> ISO.`32000`.`2`.COS.Dictionary {
         let defaults = ISO.`32000`.`2`.Viewer.default
         var dict = ISO.`32000`.`2`.COS.Dictionary()
         let flags: [(ISO.`32000`.`2`.COS.Name, Bool, Bool)] = [
@@ -720,21 +622,21 @@ extension ISO.`32000`.`2`.Writer {
         for (key, value, fallback) in flags where value != fallback {
             dict[key] = .boolean(value)
         }
-        func put<Value: RawRepresentable & Equatable>(_ key: ISO.`32000`.`2`.COS.Name, _ value: Value, _ fallback: Value)
+        func put<Value: RawRepresentable & Equatable>(_ key: ISO.`32000`.`2`.COS.Name, _ value: Value, _ fallback: Value) throws(Error)
         where Value.RawValue == String {
             if value != fallback {
-                dict[key] = .name(Self.name(value))
+                dict[key] = try .name(ISO.`32000`.`2`.COS.Name(of: value))
             }
         }
-        put(.nonFullScreenPageMode, viewer.nonFullScreenPageMode, defaults.nonFullScreenPageMode)
-        put(.direction, viewer.direction, defaults.direction)
-        put(.viewArea, viewer.view.area, defaults.view.area)
-        put(.viewClip, viewer.view.clip, defaults.view.clip)
-        put(.printArea, viewer.print.area, defaults.print.area)
-        put(.printClip, viewer.print.clip, defaults.print.clip)
-        put(.printScaling, viewer.print.scaling, defaults.print.scaling)
+        try put(.nonFullScreenPageMode, viewer.nonFullScreenPageMode, defaults.nonFullScreenPageMode)
+        try put(.direction, viewer.direction, defaults.direction)
+        try put(.viewArea, viewer.view.area, defaults.view.area)
+        try put(.viewClip, viewer.view.clip, defaults.view.clip)
+        try put(.printArea, viewer.print.area, defaults.print.area)
+        try put(.printClip, viewer.print.clip, defaults.print.clip)
+        try put(.printScaling, viewer.print.scaling, defaults.print.scaling)
         if let duplex = viewer.print.duplex {
-            dict[.duplex] = .name(Self.name(duplex))
+            dict[.duplex] = try .name(ISO.`32000`.`2`.COS.Name(of: duplex))
         }
         if let pickTray = viewer.print.pickTrayByPDFSize {
             dict[.pickTrayByPDFSize] = .boolean(pickTray)
@@ -748,7 +650,9 @@ extension ISO.`32000`.`2`.Writer {
             dict[.numCopies] = .integer(Int64(copies))
         }
         if !viewer.enforce.isEmpty {
-            dict[.enforce] = .array(viewer.enforce.map { .name(Self.name($0)) })
+            dict[.enforce] = try .array(
+                viewer.enforce.map { setting throws(Error) in try .name(ISO.`32000`.`2`.COS.Name(of: setting)) }
+            )
         }
         return dict
     }
@@ -761,14 +665,6 @@ extension ISO.`32000`.`2`.Writer {
             throw .pageOutOfRange(index: index, pageCount: pageRefs.count)
         }
         return pageRefs[index]
-    }
-
-    private static func name(given rawValue: String) throws(Error) -> ISO.`32000`.`2`.COS.Name {
-        do throws(ISO.`32000`.`2`.COS.Name.Error) {
-            return try ISO.`32000`.`2`.COS.Name(rawValue)
-        } catch {
-            throw .invalidName(rawValue)
-        }
     }
 
     private static func object(_ color: ISO.`32000`.`2`.Annotation.Color) -> ISO.`32000`.`2`.COS.Object {
@@ -817,7 +713,7 @@ extension ISO.`32000`.`2`.Writer {
         case .subdictionary(let streams):
             var dictionary = ISO.`32000`.`2`.COS.Dictionary()
             for (key, content) in streams.sorted(by: { $0.key < $1.key }) {
-                let name = try Self.name(given: key)
+                let name = try ISO.`32000`.`2`.COS.Name(given: key)
                 dictionary[name] = writeAppearanceStream(
                     content,
                     rect: rect,
@@ -835,7 +731,7 @@ extension ISO.`32000`.`2`.Writer {
         state: inout State,
         into buffer: inout Buffer
     ) -> ISO.`32000`.`2`.COS.Object where Buffer.Element == Byte {
-        let objectNumber = state.nextObjectNumber()
+        let reference = state.nextReference()
 
         var dictionary = ISO.`32000`.`2`.COS.Dictionary()
         dictionary[.type] = .name(.xObject)
@@ -851,18 +747,8 @@ extension ISO.`32000`.`2`.Writer {
             dictionary: dictionary,
             data: content.utf8.map(Byte.init(bitPattern:))
         )
-        state.objectOffsets[objectNumber] = buffer.count - state.origin
-        writeIndirectObject(objectNumber, object: .stream(stream), into: &buffer)
-        return .reference(ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: objectNumber))))
-    }
-
-    private static func name<Value: RawRepresentable>(_ value: Value) -> ISO.`32000`.`2`.COS.Name
-    where Value.RawValue == String {
-        do throws(ISO.`32000`.`2`.COS.Name.Error) {
-            return try ISO.`32000`.`2`.COS.Name(spellingOf: value)
-        } catch {
-            preconditionFailure("A viewer preference or named action raw value is a valid PDF name: \(error)")
-        }
+        write(.stream(stream), as: reference, state: &state, into: &buffer)
+        return .reference(reference)
     }
 
     private func serializeDestination(
@@ -984,7 +870,7 @@ extension ISO.`32000`.`2`.Writer {
             state: inout State,
             into buffer: inout Buffer
         ) -> ISO.`32000`.`2`.COS.IndirectReference {
-            let objNum = state.nextObjectNumber()
+            let reference = state.nextReference()
             var data = data
             var dictionary = dictionary
             if let compress = compression {
@@ -995,21 +881,20 @@ extension ISO.`32000`.`2`.Writer {
                     dictionary[.filter] = .name(.flateDecode)
                 }
             }
-            state.objectOffsets[objNum] = buffer.count - state.origin
-            writeIndirectObject(
-                objNum,
-                object: .stream(ISO.`32000`.`2`.COS.Stream(dictionary: dictionary, data: data)),
+            write(
+                .stream(ISO.`32000`.`2`.COS.Stream(dictionary: dictionary, data: data)),
+                as: reference,
+                state: &state,
                 into: &buffer
             )
-            return ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: objNum)))
+            return reference
         }
 
         var fontFileDict = ISO.`32000`.`2`.COS.Dictionary()
         fontFileDict[.length1] = .integer(Int64(program.count))
         let fontFileRef = stream(program, dictionary: fontFileDict, state: &state, into: &buffer)
 
-        let descriptorObjNum = state.nextObjectNumber()
-        let descriptorRef = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: descriptorObjNum)))
+        let descriptorRef = state.nextReference()
 
         let descriptor = embedded.descriptor(fontName: font.baseFontName)
         var descriptorDict = ISO.`32000`.`2`.COS.Dictionary()
@@ -1029,17 +914,19 @@ extension ISO.`32000`.`2`.Writer {
         descriptorDict[.stemV] = .integer(Int64(descriptor.stemV.underlying))
         descriptorDict[.fontFile2] = .reference(fontFileRef)
 
-        state.objectOffsets[descriptorObjNum] = buffer.count - state.origin
-        writeIndirectObject(descriptorObjNum, object: .dictionary(descriptorDict), into: &buffer)
+        write(.dictionary(descriptorDict), as: descriptorRef, state: &state, into: &buffer)
 
         let glyphs = usedGlyphs.sorted()
 
         var cidToGID: ISO.`32000`.`2`.COS.Object = .name(.identity)
         if let renumbering {
-            var map = [Byte](repeating: Byte(bitPattern: 0), count: 2 * (Int(glyphs.last ?? 0) + 1))
-            for (old, new) in renumbering where Int(old) * 2 + 1 < map.count {
-                map[Int(old) * 2] = Byte(UInt8(truncatingIfNeeded: new >> 8))
-                map[Int(old) * 2 + 1] = Byte(UInt8(truncatingIfNeeded: new))
+            let last = glyphs.last ?? 0
+            var map: [Byte] = []
+            map.reserveCapacity(2 * (Int(last) + 1))
+            for glyph in 0...last {
+                let new = renumbering[glyph] ?? 0
+                map.append(Byte(UInt8(truncatingIfNeeded: new >> 8)))
+                map.append(Byte(UInt8(truncatingIfNeeded: new)))
             }
             cidToGID = .reference(stream(map, state: &state, into: &buffer))
         }
@@ -1053,8 +940,7 @@ extension ISO.`32000`.`2`.Writer {
             widths.append(.array([.integer(advance * 1000 / unitsPerEm)]))
         }
 
-        let cidFontObjNum = state.nextObjectNumber()
-        let cidFontRef = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: cidFontObjNum)))
+        let cidFontRef = state.nextReference()
         var cidFontDict = ISO.`32000`.`2`.COS.Dictionary()
         cidFontDict[.type] = .name(.font)
         cidFontDict[.subtype] = .name(.cidFontType2)
@@ -1068,8 +954,7 @@ extension ISO.`32000`.`2`.Writer {
         cidFontDict[.defaultWidth] = .integer(1000)
         cidFontDict[.cidWidths] = .array(widths)
         cidFontDict[.cidToGIDMap] = cidToGID
-        state.objectOffsets[cidFontObjNum] = buffer.count - state.origin
-        writeIndirectObject(cidFontObjNum, object: .dictionary(cidFontDict), into: &buffer)
+        write(.dictionary(cidFontDict), as: cidFontRef, state: &state, into: &buffer)
 
         let toUnicodeRef = stream(
             toUnicodeCMap(glyphs: usedGlyphs, embedded: embedded),
@@ -1077,8 +962,7 @@ extension ISO.`32000`.`2`.Writer {
             into: &buffer
         )
 
-        let fontObjNum = state.nextObjectNumber()
-        let fontRef = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: fontObjNum)))
+        let fontRef = state.nextReference()
         var fontDict = ISO.`32000`.`2`.COS.Dictionary()
         fontDict[.type] = .name(.font)
         fontDict[.subtype] = .name(.type0)
@@ -1086,8 +970,7 @@ extension ISO.`32000`.`2`.Writer {
         fontDict[.encoding] = .name(.identityH)
         fontDict[.descendantFonts] = .array([.reference(cidFontRef)])
         fontDict[.toUnicode] = .reference(toUnicodeRef)
-        state.objectOffsets[fontObjNum] = buffer.count - state.origin
-        writeIndirectObject(fontObjNum, object: .dictionary(fontDict), into: &buffer)
+        write(.dictionary(fontDict), as: fontRef, state: &state, into: &buffer)
 
         return fontRef
     }
@@ -1101,8 +984,7 @@ extension ISO.`32000`.`2`.Writer {
         }
 
         func hex(_ value: UInt16) -> String {
-            let digits = String(value, radix: 16, uppercase: true)
-            return String(repeating: "0", count: 4 - digits.count) + digits
+            String(String(0x1_0000 | UInt32(value), radix: 16, uppercase: true).dropFirst())
         }
 
         var cmap = ""
@@ -1117,8 +999,10 @@ extension ISO.`32000`.`2`.Writer {
         cmap += "endcodespacerange\n"
 
         let mappings = scalarOfGlyph.sorted(by: { $0.key < $1.key })
-        for groupStart in stride(from: 0, to: mappings.count, by: Self.maxEntriesPerBFCharGroup) {
-            let group = mappings[groupStart..<min(groupStart + Self.maxEntriesPerBFCharGroup, mappings.count)]
+        var rest = mappings[...]
+        while !rest.isEmpty {
+            let group = rest.prefix(Self.maxEntriesPerBFCharGroup)
+            rest = rest.dropFirst(Self.maxEntriesPerBFCharGroup)
             cmap += "\(group.count) beginbfchar\n"
             for (glyph, scalar) in group {
                 let units = Array(String(scalar).utf16)
@@ -1142,9 +1026,18 @@ extension ISO.`32000`.`2`.Writer {
     private static let maxEntriesPerBFCharGroup = 100
 }
 
-extension ISO.`32000`.`2`.Writer.State {
-    mutating func nextObjectNumber() -> Int {
-        objectCount += 1
-        return objectCount
+extension ISO.`32000`.`2`.COS.Name {
+
+    fileprivate init(given text: String) throws(ISO.`32000`.`2`.Writer.Error) {
+        do throws(Error) {
+            try self.init(text)
+        } catch {
+            throw .invalidName(text)
+        }
+    }
+
+    fileprivate init<Value: RawRepresentable>(of value: Value) throws(ISO.`32000`.`2`.Writer.Error)
+    where Value.RawValue == String {
+        try self.init(given: value.rawValue)
     }
 }
