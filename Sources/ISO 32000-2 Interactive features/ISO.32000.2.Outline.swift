@@ -24,16 +24,14 @@ extension ISO.`32000`.`2`.Outline {
         color: IEC.`61966`.`2`.`1`.SRGB? = nil,
         flags: ItemOptions = []
     ) -> Root {
-        guard !headings.isEmpty else { return Root() }
+        typealias Heading = (level: Int, title: String, pageIndex: Int, yPosition: ISO.`32000`.`2`.UserSpace.Y)
 
-        var next = headings.startIndex
-        func item() -> Item {
-            let heading = headings[next]
-            next += 1
-
+        var rest = headings[...]
+        func item(_ heading: Heading) -> Item {
             var children: [Item] = []
-            while next < headings.endIndex && headings[next].level > heading.level {
-                children.append(item())
+            while let next = rest.first, next.level > heading.level {
+                rest = rest.dropFirst()
+                children.append(item(next))
             }
 
             return Item(
@@ -50,8 +48,8 @@ extension ISO.`32000`.`2`.Outline {
 
         var rootItems: [Item] = []
         rootItems.reserveCapacity(headings.count)
-        while next < headings.endIndex {
-            rootItems.append(item())
+        while let heading = rest.popFirst() {
+            rootItems.append(item(heading))
         }
 
         return Root(items: rootItems)

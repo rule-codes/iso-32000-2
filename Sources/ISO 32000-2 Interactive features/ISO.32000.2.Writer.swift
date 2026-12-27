@@ -317,8 +317,8 @@ extension ISO.`32000`.`2`.Writer {
                 pageDict[.artBox] = ISO.`32000`.`2`.COS.Object(artBox)
             }
 
-            if let rotation = page.rotation, rotation.underlying != 0 {
-                pageDict[.rotate] = .integer(Int64(rotation.underlying))
+            if let rotation = page.rotation {
+                pageDict[.rotate] = .integer(Int64(rotation.rawValue))
             }
 
             if contents.count > 1 {
@@ -548,8 +548,8 @@ extension ISO.`32000`.`2`.Writer {
             }
 
             if !entry.item.children.isEmpty {
-                let descendantCount = entry.item.children.reduce(0) { $0 + $1.visibleDescendantCount }
-                let countValue = entry.item.isOpen ? descendantCount : -descendantCount
+                let descendantCount = ISO.`32000`.`2`.Outline.Root(items: entry.item.children).count
+                let countValue = entry.item.isOpen ? descendantCount : 0 &- descendantCount
                 itemDict[.count] = .integer(Int64(countValue))
             }
 
@@ -739,8 +739,8 @@ extension ISO.`32000`.`2`.Writer {
         dictionary[.bBox] = .array([
             .real(0),
             .real(0),
-            .real(rect.urx.underlying - rect.llx.underlying),
-            .real(rect.ury.underlying - rect.lly.underlying),
+            .real(rect.width.underlying),
+            .real(rect.height.underlying),
         ])
 
         let stream = ISO.`32000`.`2`.COS.Stream(
@@ -931,13 +931,13 @@ extension ISO.`32000`.`2`.Writer {
             cidToGID = .reference(stream(map, state: &state, into: &buffer))
         }
 
-        let unitsPerEm = Int64(embedded.metrics.unitsPerEm.count)
+        let unitsPerEm = embedded.metrics.unitsPerEm
         var widths: [ISO.`32000`.`2`.COS.Object] = []
         widths.reserveCapacity(glyphs.count * 2)
         for glyph in glyphs {
-            let advance = Int64(embedded.fontFile.hmtx.advanceWidth(for: glyph))
+            let advance = Int(embedded.fontFile.hmtx.advanceWidth(for: glyph))
             widths.append(.integer(Int64(glyph)))
-            widths.append(.array([.integer(advance * 1000 / unitsPerEm)]))
+            widths.append(.array([.integer(Int64(advance * 1000 / unitsPerEm.count))]))
         }
 
         let cidFontRef = state.nextReference()

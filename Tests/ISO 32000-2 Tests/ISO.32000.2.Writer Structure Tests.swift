@@ -565,10 +565,10 @@ extension `ISO.32000.2.Writer Tests` {
                 bleedBox: Self.square(8),
                 trimBox: Self.square(7),
                 artBox: Self.square(6),
-                rotation: .init(90),
+                rotation: .quarter,
                 contents: [ISO.`32000`.`2`.Content.Stream(data: []), ISO.`32000`.`2`.Content.Stream(data: [])]
             )
-            let upright = ISO.`32000`.`2`.Page(mediaBox: Self.square(1), rotation: .init(0), contents: [ISO.`32000`.`2`.Content.Stream(data: [])])
+            let upright = ISO.`32000`.`2`.Page(mediaBox: Self.square(1), contents: [ISO.`32000`.`2`.Content.Stream(data: [])])
             let objects = try Self.objects(ISO.`32000`.`2`.Document(pages: [page, upright]))
             #expect(
                 objects == [
@@ -581,6 +581,15 @@ extension `ISO.32000.2.Writer Tests` {
                     "<< /Pages 4 0 R /Type /Catalog>>",
                 ]
             )
+        }
+
+        @Test(arguments: [(ISO.`32000`.`2`.Page.Rotation.quarter, 90), (.half, 180), (.threeQuarters, 270)])
+        func `a page is rotated by a quarter, a half or three quarters of a turn`(
+            rotation: ISO.`32000`.`2`.Page.Rotation,
+            degrees: Int
+        ) throws {
+            let str = try Self.text(ISO.`32000`.`2`.Document(pages: [ISO.`32000`.`2`.Page(rotation: rotation)]))
+            #expect(str.contains("/Rotate \(degrees) "))
         }
 
         @Test

@@ -44,11 +44,15 @@ extension ISO.`32000`.`2`.Outline {
 extension ISO.`32000`.`2`.Outline.Item {
 
     public var visibleDescendantCount: Int {
-        guard !children.isEmpty else { return 1 }
-        guard isOpen else {
-            return 1
-        }
-        return 1 + children.reduce(0) { $0 + $1.visibleDescendantCount }
+        var count = 0
+        countVisible(into: &count)
+        return count
+    }
+
+    func countVisible(into count: inout Int) {
+        count &+= 1
+        guard isOpen else { return }
+        for child in children { child.countVisible(into: &count) }
     }
 }
 

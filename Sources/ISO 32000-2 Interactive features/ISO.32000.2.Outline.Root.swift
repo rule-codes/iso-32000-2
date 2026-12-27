@@ -20,7 +20,7 @@ extension ISO.`32000`.`2`.Outline {
 extension ISO.`32000`.`2`.Outline.Root {
 
     public var count: Int {
-        items.reduce(0) { $0 + $1.visibleDescendantCount }
+        items.reduce(into: 0) { $1.countVisible(into: &$0) }
     }
 
     public var isEmpty: Bool { items.isEmpty }

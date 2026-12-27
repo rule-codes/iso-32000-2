@@ -22,7 +22,7 @@ extension ISO.`32000`.`2` {
 
         public var artBox: ISO.`32000`.`2`.UserSpace.Rectangle?
 
-        public var rotation: Angle.Degree.Value<Double>?
+        public var rotation: Rotation?
 
         public var contents: [ISO.`32000`.`2`.Content.Stream] = []
 
