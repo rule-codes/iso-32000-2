@@ -156,4 +156,28 @@ struct `ISO.32000.2.Font.UnitsPerEm Tests` {
         #expect(descriptor.flags == [.italic, .nonsymbolic])
         #expect(descriptor.flags.integer == 1 << 5 | 1 << 6)
     }
+
+    static func renamed(_ separator: UInt8) throws -> [Byte] {
+        var bytes = try `ISO.32000.2.Writer Tests`.latoRegular()
+        let name = "Lato-Regular".utf8.map(Byte.init(bitPattern:))
+        let wide = name.flatMap { [Byte(bitPattern: 0), $0] }
+        for start in bytes.indices.dropLast(wide.count) {
+            if bytes[start..<start + name.count].elementsEqual(name) { bytes[start + 4] = Byte(bitPattern: separator) }
+            if bytes[start..<start + wide.count].elementsEqual(wide) { bytes[start + 9] = Byte(bitPattern: separator) }
+        }
+        return bytes
+    }
+
+    @Test
+    func `A space in the PostScript name becomes an underscore`() throws {
+        let font = try Font(data: Self.renamed(0x20), resourceName: .f1, style: .italic)
+        #expect(font.baseFontName.rawValue == "Lato_Regular")
+        #expect(font.style == .italic)
+    }
+
+    @Test
+    func `A PostScript name with a line break makes no font`() throws {
+        let bytes = try Self.renamed(0x0A)
+        #expect(throws: Font.DataError.name(.containsWhitespace)) { try Font(data: bytes, resourceName: .f1) }
+    }
 }

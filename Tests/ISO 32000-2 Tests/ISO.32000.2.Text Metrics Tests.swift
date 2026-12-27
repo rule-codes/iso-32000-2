@@ -74,6 +74,27 @@ struct `ISO.32000.2.Text Metrics Tests` {
             spacing: .applied
         )
         #expect(abs(vertical - 8) < 1e-9)
+        let displacement = ISO.`32000`.`2`.Text.Objects.Displacement.self
+        #expect(
+            displacement.horizontal(
+                glyphWidth: 0.5,
+                adjustment: 0,
+                fontSize: 10,
+                characterSpacing: 1,
+                wordSpacing: 2,
+                horizontalScaling: 100,
+                spacing: .omitted
+            ) == 6
+        )
+        #expect(
+            displacement.vertical(
+                glyphHeight: 0.5,
+                fontSize: 10,
+                characterSpacing: 1,
+                wordSpacing: 2,
+                spacing: .omitted
+            ) == 6
+        )
     }
 
     @Test

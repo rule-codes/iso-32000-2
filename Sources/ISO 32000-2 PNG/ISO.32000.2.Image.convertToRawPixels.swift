@@ -79,15 +79,11 @@
 
             case .indexed:
 
-                guard let palette = image.palette else {
-
-                    return (image.rawPixels, .deviceGray, nil)
-                }
                 var rgb: [Byte] = []
                 rgb.reserveCapacity(3 * image.rawPixels.count)
                 for index in image.rawPixels {
                     let idx = Int(UInt8(bitPattern: index))
-                    if idx < palette.count {
+                    if let palette = image.palette, idx < palette.count {
                         let entry = palette[idx]
                         rgb.append(entry.r)
                         rgb.append(entry.g)
