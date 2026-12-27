@@ -44,8 +44,14 @@ extension ISO.`32000`.`2`.Color {
         var value: UInt32 = 0
 
         for byte in scanner {
-            guard let digit = Character(Unicode.Scalar(byte)).hexDigitValue else { return nil }
-            value = value << 4 | UInt32(truncatingIfNeeded: digit)
+            let digit: UInt8
+            switch byte {
+            case 0x30...0x39: digit = byte - 0x30
+            case 0x41...0x46: digit = byte - 0x37
+            case 0x61...0x66: digit = byte - 0x57
+            default: return nil
+            }
+            value = value << 4 | UInt32(digit)
         }
 
         if scanner.count == 3 {
