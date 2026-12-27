@@ -434,7 +434,7 @@ extension ISO.`32000`.`2`.Writer {
         writeXref(state: state, into: &buffer)
 
         writeTrailer(
-            size: state.objectCount + 1,
+            size: state.size,
             rootRef: catalogRef,
             infoRef: infoRef,
             xrefOffset: xrefOffset,
@@ -472,13 +472,15 @@ extension ISO.`32000`.`2`.Writer {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
         buffer.append(contentsOf: "xref\n".utf8.lazy.map(Byte.init(bitPattern:)))
-        buffer.append(contentsOf: "0 \(state.objectCount + 1)\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(contentsOf: "0 \(state.size)\n".utf8.lazy.map(Byte.init(bitPattern:)))
 
         buffer.append(contentsOf: "0000000000 65535 f \n".utf8.lazy.map(Byte.init(bitPattern:)))
 
-        for index in 0..<state.objectCount {
+        var number = 1
+        while number < state.size {
             var offset = 0
-            if let written = state.offsets[index + 1] { offset = written }
+            if let written = state.offsets[number] { offset = written }
+            number += 1
             var offsetStr = Swift::String(offset)
             while offsetStr.count < 10 {
                 offsetStr = "0" + offsetStr
@@ -661,7 +663,7 @@ extension ISO.`32000`.`2`.Writer {
         toPage index: Int,
         in pageRefs: [ISO.`32000`.`2`.COS.IndirectReference]
     ) throws(Error) -> ISO.`32000`.`2`.COS.IndirectReference {
-        guard pageRefs.indices.contains(index) else {
+        guard index >= 0, index < pageRefs.count else {
             throw .pageOutOfRange(index: index, pageCount: pageRefs.count)
         }
         return pageRefs[index]
@@ -999,12 +1001,13 @@ extension ISO.`32000`.`2`.Writer {
         cmap += "endcodespacerange\n"
 
         let mappings = scalarOfGlyph.sorted(by: { $0.key < $1.key })
+        let groupLimit = 100
         var rest = mappings[...]
         while !rest.isEmpty {
-            let group = rest.prefix(Self.maxEntriesPerBFCharGroup)
-            rest = rest.dropFirst(Self.maxEntriesPerBFCharGroup)
+            var group = rest.prefix(groupLimit)
+            rest = rest.dropFirst(groupLimit)
             cmap += "\(group.count) beginbfchar\n"
-            for (glyph, scalar) in group {
+            while let (glyph, scalar) = group.popFirst() {
                 let units = Array(String(scalar).utf16)
                 cmap += "<\(hex(glyph))> <"
                 for unit in units {
@@ -1022,8 +1025,6 @@ extension ISO.`32000`.`2`.Writer {
 
         return cmap.utf8.map(Byte.init(bitPattern:))
     }
-
-    private static let maxEntriesPerBFCharGroup = 100
 }
 
 extension ISO.`32000`.`2`.COS.Name {

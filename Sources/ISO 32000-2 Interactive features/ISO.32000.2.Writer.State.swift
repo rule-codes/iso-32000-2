@@ -19,7 +19,7 @@ extension ISO.`32000`.`2`.Writer {
 
     struct State {
         let origin: Int
-        var objectCount: Int = 0
+        var size: Int = 1
         var offsets: [Int: Int] = [:]
     }
 }
@@ -27,11 +27,11 @@ extension ISO.`32000`.`2`.Writer {
 extension ISO.`32000`.`2`.Writer.State {
 
     mutating func nextReference() -> ISO.`32000`.`2`.COS.IndirectReference {
-        objectCount += 1
-        return ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: objectCount)))
+        defer { size += 1 }
+        return ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(clamping: size)))
     }
 
     func offset(of position: Int) -> Int {
-        position - origin
+        position &- origin
     }
 }
