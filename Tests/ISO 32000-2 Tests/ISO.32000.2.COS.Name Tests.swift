@@ -182,4 +182,16 @@ struct `ISO.32000.2.COS.Name Tests` {
             try ISO.`32000`.`2`.COS.Name(String(repeating: "a", count: 128))
         }
     }
+
+    @Test
+    func `A name is made from the spelling of a value, or refused`() throws {
+        enum Spelling: String {
+            case three = "3D"
+            case empty = ""
+        }
+        #expect(try ISO.`32000`.`2`.COS.Name(spellingOf: Spelling.three).rawValue == "3D")
+        #expect(throws: ISO.`32000`.`2`.COS.Name.Error.empty) {
+            try ISO.`32000`.`2`.COS.Name(spellingOf: Spelling.empty)
+        }
+    }
 }

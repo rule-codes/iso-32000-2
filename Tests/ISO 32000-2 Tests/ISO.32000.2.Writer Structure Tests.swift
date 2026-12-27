@@ -614,6 +614,40 @@ extension `ISO.32000.2.Writer Tests` {
         }
 
         @Test
+        func `an image drawn in the content but absent from the resources is still written`() throws {
+            let image = Self.image(.deviceRGB, .dctDecode)
+            let content = ISO.`32000`.`2`.Content.Stream { $0.drawImage(image, in: Self.square(1)) }
+            let page = ISO.`32000`.`2`.Page(mediaBox: Self.square(1), content: content)
+            let objects = try Self.objects(ISO.`32000`.`2`.Document(pages: [page]))
+            #expect(
+                objects[2]
+                    == """
+                    << /Contents 2 0 R /MediaBox [0 0 1 1] /Parent 3 0 R /Resources << \
+                    /ProcSet [/PDF /Text /ImageC /ImageB] /XObject << /\(image.resourceName.rawValue) 1 0 R>>>> /Type /Page>>
+                    """
+            )
+        }
+
+        @Test
+        func `an outline without items is no outline`() throws {
+            let objects = try Self.objects(ISO.`32000`.`2`.Document(outline: ISO.`32000`.`2`.Outline.Root()))
+            #expect(objects == ["<< /Count 0 /Kids [] /Type /Pages>>", "<< /Pages 1 0 R /Type /Catalog>>"])
+        }
+
+        @Test
+        func `the streams of an embedded font are stored compressed only where that is shorter`() throws {
+            let bytes = try `ISO.32000.2.Writer Tests`.latoRegular()
+            var resources = ISO.`32000`.`2`.Resources()
+            resources.addFont(try ISO.`32000`.`2`.Font(data: bytes, resourceName: try ISO.`32000`.`2`.COS.Name("CF1")))
+            let document = ISO.`32000`.`2`.Document(pages: [ISO.`32000`.`2`.Page(mediaBox: Self.square(1), resources: resources)])
+            let shorter = ISO.`32000`.`2`.StreamCompression { input, output in output.append(contentsOf: input.prefix(1)) }
+            let equal = ISO.`32000`.`2`.StreamCompression { input, output in output.append(contentsOf: input) }
+            let compressed = try Self.objects(document, compression: shorter)
+            #expect(compressed.filter { $0.contains("/Filter /FlateDecode /Length 1") }.count == 3)
+            #expect(try Self.objects(document, compression: equal).allSatisfy { !$0.contains("/Filter") })
+        }
+
+        @Test
         func `the symbolic standard fonts state no encoding`() throws {
             var resources = ISO.`32000`.`2`.Resources()
             for font in [ISO.`32000`.`2`.Font.helvetica, .symbol, .zapfDingbats] { resources.addFont(font) }

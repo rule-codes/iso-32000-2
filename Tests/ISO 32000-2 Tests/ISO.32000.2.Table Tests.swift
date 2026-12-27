@@ -290,4 +290,27 @@ struct `ISO.32000.2.Table.Name Tests` {
         #expect(ISO.`32000`.`2`.COS.Name.column.rawValue == "Column")
         #expect(ISO.`32000`.`2`.COS.Name.both.rawValue == "Both")
     }
+
+    @Test(arguments: [
+        (ISO.`32000`.`2`.TH(), "<< /S /TH>>"),
+        (.init(row: .init(span: 2), scope: .row), "<< /RowSpan 2 /S /TH /Scope /Row>>"),
+        (.init(col: .init(span: 3), scope: .column), "<< /ColSpan 3 /S /TH /Scope /Column>>"),
+        (.init(headers: ["a", "b"], scope: .both, short: "s"), "<< /Headers [(a) (b)] /S /TH /Scope /Both /Short (s)>>"),
+    ])
+    func `A header cell writes the attributes that differ from their defaults`(cell: ISO.`32000`.`2`.TH, written: String) {
+        var buffer: [Byte] = []
+        ISO.`32000`.`2`.TH.serialize(cell, into: &buffer)
+        #expect(String(decoding: buffer, as: UTF8.self) == written)
+    }
+
+    @Test(arguments: [
+        (ISO.`32000`.`2`.TD(), "<< /S /TD>>"),
+        (.init(row: .init(span: 2)), "<< /RowSpan 2 /S /TD>>"),
+        (.init(col: .init(span: 3), headers: ["a"]), "<< /ColSpan 3 /Headers [(a)] /S /TD>>"),
+    ])
+    func `A data cell writes the attributes that differ from their defaults`(cell: ISO.`32000`.`2`.TD, written: String) {
+        var buffer: [Byte] = []
+        ISO.`32000`.`2`.TD.serialize(cell, into: &buffer)
+        #expect(String(decoding: buffer, as: UTF8.self) == written)
+    }
 }

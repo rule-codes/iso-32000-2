@@ -146,6 +146,18 @@ struct `ISO.32000.2.Navigation Tests` {
     }
 
     @Test
+    func `A closed outline item counts itself alone, an open one what it shows`() {
+        func item(_ children: [ISO.`32000`.`2`.Outline.Item], isOpen: Bool = true) -> ISO.`32000`.`2`.Outline.Item {
+            .init(title: "t", children: children, isOpen: isOpen)
+        }
+        let closed = item([item([]), item([])], isOpen: false)
+        #expect(item([]).visibleDescendantCount == 1)
+        #expect(closed.visibleDescendantCount == 1)
+        #expect(item([closed, item([item([])])]).visibleDescendantCount == 4)
+        #expect(ISO.`32000`.`2`.Outline.Root(items: [closed, item([item([])])]).count == 3)
+    }
+
+    @Test
     func `Headings nest into an outline by their level`() {
         let top = ISO.`32000`.`2`.UserSpace.Y.quantized(10)
         let root = ISO.`32000`.`2`.Outline.build(from: [
