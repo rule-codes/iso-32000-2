@@ -111,25 +111,21 @@ extension ISO.`32000`.`2`.Color {
 
 extension ISO.`32000`.`2`.Color {
 
+    /// ISO 32000-1, 10.3.2 and 10.3.3: the weights of the NTSC standard; the black of CMYK counts whole.
     public var toGray: Self {
         switch self {
         case .gray:
             return self
 
         case .rgb(let r, let g, let b):
-            let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-            return .gray(luminance)
+            return .gray(0.3 * r + 0.59 * g + 0.11 * b)
 
         case .cmyk(let c, let m, let y, let k):
-
-            let r = (1 - c) * (1 - k)
-            let g = (1 - m) * (1 - k)
-            let b = (1 - y) * (1 - k)
-            let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-            return .gray(luminance)
+            return .gray(1 - min(1, 0.3 * c + 0.59 * m + 0.11 * y + k))
         }
     }
 
+    /// ISO 32000-1, 10.3.2 and 10.3.5: the black of CMYK is added to each of the other components.
     public var toRGB: Self {
         switch self {
         case .gray(let g):
@@ -139,10 +135,7 @@ extension ISO.`32000`.`2`.Color {
             return self
 
         case .cmyk(let c, let m, let y, let k):
-            let r = (1 - c) * (1 - k)
-            let g = (1 - m) * (1 - k)
-            let b = (1 - y) * (1 - k)
-            return .rgb(r: r, g: g, b: b)
+            return .rgb(r: 1 - min(1, c + k), g: 1 - min(1, m + k), b: 1 - min(1, y + k))
         }
     }
 }

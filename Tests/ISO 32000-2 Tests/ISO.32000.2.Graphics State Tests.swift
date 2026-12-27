@@ -132,8 +132,17 @@ struct `ISO.32000.2.Graphics State Tests` {
         #expect(rgb.toRGB == rgb)
         #expect(cmyk.toRGB == rgb)
         #expect(gray.toGray == gray)
-        #expect(rgb.toGray == .gray(0.2126))
-        #expect(cmyk.toGray == .gray(0.2126))
+        #expect(rgb.toGray == .gray(0.3))
+        #expect(ISO.`32000`.`2`.Color.cmyk(c: 0, m: 0, y: 0, k: 0.25).toGray == .gray(0.75))
+    }
+
+    @Test
+    func `The black of CMYK is added to each component, at most to 1`() {
+        let half = ISO.`32000`.`2`.Color.cmyk(c: 0.25, m: 0.5, y: 0.75, k: 0.5)
+        #expect(half.toRGB == .rgb(r: 0.25, g: 0, b: 0))
+        let srgb = IEC.`61966`.`2`.`1`.SRGB(half)
+        #expect([srgb.r, srgb.g, srgb.b] == [0.25, 0, 0])
+        #expect(ISO.`32000`.`2`.Color.cmyk(c: 1, m: 1, y: 1, k: 1).toGray == .gray(0))
     }
 
     @Test
