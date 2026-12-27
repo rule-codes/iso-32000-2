@@ -15,7 +15,7 @@ extension ISO.`32000`.`2`.Graphics.State {
         public init(initial: State) {
             self.current = initial
             self.saved = []
-            self.saved.reserveCapacity(1)
+            self.saved.reserveCapacity(2)
         }
     }
 }
