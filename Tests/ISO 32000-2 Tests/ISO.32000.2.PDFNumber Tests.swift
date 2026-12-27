@@ -108,3 +108,43 @@ extension `ISO.32000.2.PDFNumber Tests`.Test.Integration {
         #expect(cosBuffer == 0.999995.pdf.bytes)
     }
 }
+
+extension `ISO.32000.2.PDFNumber Tests`.Test.Integration {
+
+    static func reference(_ value: Double) -> String {
+        let magnitude = value.magnitude
+        var whole = UInt64(magnitude)
+        var digits = UInt64(((magnitude - Double(whole)) * 100_000).rounded())
+        if digits >= 100_000 {
+            digits = 0
+            whole += 1
+        }
+        var text = String(digits)
+        text = String(repeating: "0", count: 5 - text.count) + text
+        while text.last == "0" { text.removeLast() }
+        let sign = value < 0 && (whole != 0 || !text.isEmpty) ? "-" : ""
+        return sign + String(whole) + (text.isEmpty ? "" : "." + text)
+    }
+
+    @Test
+    func `every count of decimals is written without a trailing zero`() {
+        let expected = [
+            0.1: "0.1", 0.12: "0.12", 0.123: "0.123", 0.1234: "0.1234", 0.12345: "0.12345",
+            0.00001: "0.00001", 0.0001: "0.0001", 0.001: "0.001", 0.01: "0.01", 0.10203: "0.10203", 0.99999: "0.99999",
+        ]
+        for (value, text) in expected {
+            #expect(String(value.pdf) == text)
+        }
+    }
+
+    @Test
+    func `the digits agree with a plain calculation over values spread evenly`() {
+        for limit in [1.0, 1000, 0x1p40] {
+            for step in 1...2000 {
+                let part = (Double(step) * 0.618_033_988_749_894_9).truncatingRemainder(dividingBy: 1)
+                let value = limit * (2 * part - 1)
+                #expect(String(value.pdf) == Self.reference(value))
+            }
+        }
+    }
+}

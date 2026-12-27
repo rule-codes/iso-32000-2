@@ -22,12 +22,7 @@ extension ISO.`32000`.`2`.Syntax.Objects.NumericObjects.RealFormatStyle {
         var bytes: [Byte] = []
         bytes.reserveCapacity(32)
         ISO.`32000`.`2`.Syntax.Objects.NumericObjects.PDFNumber.serializeReal(value, into: &bytes)
-        return String(unsafeUninitializedCapacity: bytes.count) { text in
-            for (offset, byte) in bytes.enumerated() {
-                unsafe text[offset] = byte.underlying
-            }
-            return bytes.count
-        }
+        return String(decoding: bytes, as: UTF8.self)
     }
 }
 

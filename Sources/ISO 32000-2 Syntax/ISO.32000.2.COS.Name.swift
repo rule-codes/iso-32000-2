@@ -374,6 +374,10 @@ extension ISO.`32000`.`2`.COS.Name {
     }
 
     public var utf8: String.UTF8View { rawValue.utf8 }
+
+    package static func image(_ id: UInt64) -> Self {
+        Self(__unchecked: (), rawValue: "Im\(id)")
+    }
 }
 
 extension ISO.`32000`.`2`.COS.Name: Binary.Serializable {
@@ -388,8 +392,7 @@ extension ISO.`32000`.`2`.COS.Name: Binary.Serializable {
             let raw = byte.underlying
             if shouldEscapeNameByte(raw) {
                 buffer.append(.ascii.numberSign)
-                buffer.append(hexChar(raw >> 4).byte)
-                buffer.append(hexChar(raw & 0x0F).byte)
+                ASCII.Hexadecimal.append(raw, to: &buffer)
             } else {
                 buffer.append(byte)
             }
@@ -406,12 +409,5 @@ extension ISO.`32000`.`2`.COS.Name: Binary.Serializable {
         if byte == .ascii.solidus { return true }
         if byte == .ascii.percentSign { return true }
         return false
-    }
-
-    private static func hexChar(_ nibble: UInt8) -> ASCII.Code {
-        guard let code = ASCII.Hexadecimal.code(nibble, case: .upper) else {
-            preconditionFailure("A nibble has a hexadecimal digit")
-        }
-        return code
     }
 }

@@ -21,10 +21,6 @@ extension ISO.`32000`.`2`.Syntax.Objects.NumericObjects.PDFNumber {
         serializeReal(number.value, into: &buffer)
     }
 
-    private static let maxDecimalPlaces = 5
-
-    private static let multiplier: Double = 100_000
-
     static func serializeReal<Buffer: RangeReplaceableCollection>(
         _ value: Double,
         into buffer: inout Buffer
@@ -43,11 +39,11 @@ extension ISO.`32000`.`2`.Syntax.Objects.NumericObjects.PDFNumber {
         var fracDigits: UInt64 = 0
         if magnitude < 0x1p53 {
             let fracPart = magnitude - Double(intPart)
-            fracDigits = UInt64((fracPart * Self.multiplier).rounded())
+            fracDigits = UInt64((fracPart * 100_000).rounded())
         }
 
         var carriedIntPart = intPart
-        if fracDigits >= UInt64(Self.multiplier) {
+        if fracDigits >= 100_000 {
             fracDigits = 0
             if carriedIntPart < UInt64.max { carriedIntPart += 1 }
         }
@@ -60,35 +56,27 @@ extension ISO.`32000`.`2`.Syntax.Objects.NumericObjects.PDFNumber {
         if fracDigits != 0 {
             buffer.append(.ascii.period)
 
-            var fracValue = fracDigits
-            let zero = ASCII.Code.`0`
-
-            func digit(_ value: UInt64) -> ASCII.Code {
-
-                guard let code = ASCII.Decimal.code(UInt8(value % 10)) else {
-                    preconditionFailure("A remainder of ten has a decimal digit")
-                }
-                return code
-            }
-
-            var digits = InlineArray<5, ASCII.Code>(repeating: zero)
-            digits[4] = digit(fracValue)
-            fracValue /= 10
-            digits[3] = digit(fracValue)
-            fracValue /= 10
-            digits[2] = digit(fracValue)
-            fracValue /= 10
-            digits[1] = digit(fracValue)
-            fracValue /= 10
-            digits[0] = digit(fracValue)
+            let digits: InlineArray<5, UInt64> = [
+                fracDigits / 10_000 % 10,
+                fracDigits / 1_000 % 10,
+                fracDigits / 100 % 10,
+                fracDigits / 10 % 10,
+                fracDigits % 10,
+            ]
 
             var count = 5
-            while count > 1 && digits[count - 1] == zero {
-                count -= 1
+            if fracDigits % 10_000 == 0 {
+                count = 1
+            } else if fracDigits % 1_000 == 0 {
+                count = 2
+            } else if fracDigits % 100 == 0 {
+                count = 3
+            } else if fracDigits % 10 == 0 {
+                count = 4
             }
 
             for index in digits.indices where index < count {
-                buffer.append(digits[index].byte)
+                buffer.append(Byte(bitPattern: 0x30 + UInt8(digits[index] % 10)))
             }
         }
     }

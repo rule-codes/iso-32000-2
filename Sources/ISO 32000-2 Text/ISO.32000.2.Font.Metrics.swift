@@ -1,5 +1,4 @@
 public import Byte
-public import Cardinal
 public import ISO_14496_22
 public import ISO_32000_2_Character_sets_and_encodings
 import ISO_32000_2_Graphics
@@ -9,12 +8,12 @@ extension ISO.`32000`.`2`.Font {
 
     public struct Metrics: Sendable {
 
-        private let widths: [UInt32: ISO.`32000`.`2`.FontDesign.Width]
+        private let widths: [UInt32: UInt16]
 
-        private let defaultWidth: ISO.`32000`.`2`.FontDesign.Width
+        private let defaultWidth: UInt16
 
         @usableFromInline
-        let winAnsiByteWidths: InlineArray<256, ISO.`32000`.`2`.FontDesign.Width>
+        let winAnsiByteWidths: InlineArray<256, UInt16>
 
         public let ascender: ISO.`32000`.`2`.FontDesign.Height
 
@@ -26,36 +25,33 @@ extension ISO.`32000`.`2`.Font {
 
         public let leading: ISO.`32000`.`2`.FontDesign.Height
 
-        public let unitsPerEm: Int
+        public let unitsPerEm: UnitsPerEm
 
         public init(
-            widths: [UInt32: Int],
-            defaultWidth: some BinaryInteger,
+            widths: [UInt32: UInt16],
+            defaultWidth: UInt16,
             ascender: some BinaryInteger,
             descender: some BinaryInteger,
             capHeight: some BinaryInteger,
             xHeight: some BinaryInteger,
             leading: some BinaryInteger = Int.zero,
-            unitsPerEm: Cardinal = 1000
+            unitsPerEm: UnitsPerEm = .thousand
         ) {
-            let typedWidths = widths.mapValues { ISO.`32000`.`2`.FontDesign.Width($0) }
-            let typedDefaultWidth = ISO.`32000`.`2`.FontDesign.Width(Int(clamping: defaultWidth))
-
-            self.widths = typedWidths
-            self.defaultWidth = typedDefaultWidth
+            self.widths = widths
+            self.defaultWidth = defaultWidth
             self.ascender = ISO.`32000`.`2`.FontDesign.Height(Int(clamping: ascender))
             self.descender = ISO.`32000`.`2`.FontDesign.Height(Int(clamping: descender))
             self.capHeight = ISO.`32000`.`2`.FontDesign.Height(Int(clamping: capHeight))
             self.xHeight = ISO.`32000`.`2`.FontDesign.Height(Int(clamping: xHeight))
             self.leading = ISO.`32000`.`2`.FontDesign.Height(Int(clamping: leading))
-            self.unitsPerEm = Int(clamping: unitsPerEm)
+            self.unitsPerEm = unitsPerEm
 
-            var byteWidths = InlineArray<256, ISO.`32000`.`2`.FontDesign.Width>(repeating: typedDefaultWidth)
+            var byteWidths = InlineArray<256, UInt16>(repeating: defaultWidth)
             let bytes = UInt8.min...UInt8.max
             for byte in bytes {
 
                 if let scalar = ISO.`32000`.`2`.WinAnsiEncoding.decode(Byte(byte)) {
-                    byteWidths[Int(byte)] = typedWidths[scalar.value] ?? typedDefaultWidth
+                    byteWidths[Int(byte)] = widths[scalar.value] ?? defaultWidth
                 }
             }
             self.winAnsiByteWidths = byteWidths
@@ -68,13 +64,15 @@ extension ISO.`32000`.`2`.Font.Metrics {
 
 extension ISO.`32000`.`2`.Font.Metrics {
 
-    public init(fontFile: ISO.`14496`.`22`.FontFile) {
+    public init(fontFile: ISO.`14496`.`22`.FontFile) throws(ISO.`14496`.`22`.FontFile.ParsingError) {
 
-        var widths: [UInt32: Int] = [:]
+        let unitsPerEm = try ISO.`32000`.`2`.Font.UnitsPerEm(fontFile)
+
+        var widths: [UInt32: UInt16] = [:]
 
         for (codePoint, glyphIndex) in fontFile.cmap.unicodeMapping {
             let advanceWidth = fontFile.hmtx.advanceWidth(for: glyphIndex)
-            widths[codePoint] = Int(advanceWidth)
+            widths[codePoint] = advanceWidth
         }
 
         let ascender = Int(fontFile.hhea.ascender)
@@ -84,9 +82,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         let capHeight = ascender
         let xHeight = ascender * 2 / 3
 
-        let defaultWidth = Int(fontFile.hmtx.advanceWidth(for: 0))
-
-        let unitsPerEm = Cardinal(fontFile.head.unitsPerEm)
+        let defaultWidth = fontFile.hmtx.advanceWidth(for: 0)
 
         self.init(
             widths: widths,
@@ -104,13 +100,13 @@ extension ISO.`32000`.`2`.Font.Metrics {
 extension ISO.`32000`.`2`.Font.Metrics {
 
     public func width(of codePoint: UInt32) -> ISO.`32000`.`2`.FontDesign.Width {
-        widths[codePoint] ?? defaultWidth
+        ISO.`32000`.`2`.FontDesign.Width(Int(widths[codePoint] ?? defaultWidth))
     }
 
-    public var missingWidth: Int { defaultWidth.underlying }
+    public var missingWidth: Int { Int(defaultWidth) }
 
     public func width(of byte: Byte) -> ISO.`32000`.`2`.FontDesign.Width {
-        winAnsiByteWidths[Int(byte.underlying)]
+        ISO.`32000`.`2`.FontDesign.Width(Int(winAnsiByteWidths[Int(byte.underlying)]))
     }
 
     @inlinable
@@ -118,7 +114,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
     where Bytes.Element == Byte {
         var total = 0
         for byte in bytes {
-            total += winAnsiByteWidths[Int(byte.underlying)].underlying
+            total += Int(winAnsiByteWidths[Int(byte.underlying)])
         }
         return ISO.`32000`.`2`.FontDesign.Width(total)
     }
@@ -128,7 +124,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         of bytes: Bytes,
         atSize fontSize: ISO.`32000`.`2`.UserSpace.Size<1>
     ) -> ISO.`32000`.`2`.UserSpace.Width where Bytes.Element == Byte {
-        width(of: bytes).scaled(by: fontSize, unitsPerEm: Cardinal(UInt(clamping: unitsPerEm)))
+        width(of: bytes).scaled(by: fontSize, unitsPerEm: unitsPerEm)
     }
 
     public func glyphWidth(for scalar: UnicodeScalar) throws(ISO.`32000`.`2`.Unencodable) -> ISO.`32000`.`2`.FontDesign.Width {
@@ -138,7 +134,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
     public func width(of text: String) throws(ISO.`32000`.`2`.Unencodable) -> ISO.`32000`.`2`.FontDesign.Width {
         var total = 0
         let unencodable = [Byte].encodeEach(text, encoding: ISO.`32000`.`2`.WinAnsiEncoding.self) {
-            total += winAnsiByteWidths[Int($0.underlying)].underlying
+            total += Int(winAnsiByteWidths[Int($0.underlying)])
         }
         guard unencodable.isEmpty else { throw ISO.`32000`.`2`.Unencodable(unencodable) }
         return ISO.`32000`.`2`.FontDesign.Width(total)
@@ -148,7 +144,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         of text: String,
         atSize fontSize: ISO.`32000`.`2`.UserSpace.Size<1>
     ) throws(ISO.`32000`.`2`.Unencodable) -> ISO.`32000`.`2`.UserSpace.Width {
-        try width(of: text).scaled(by: fontSize, unitsPerEm: Cardinal(UInt(clamping: unitsPerEm)))
+        try width(of: text).scaled(by: fontSize, unitsPerEm: unitsPerEm)
     }
 
     public var winAnsi: WinAnsi { WinAnsi(metrics: self) }
@@ -159,25 +155,25 @@ extension ISO.`32000`.`2`.Font.Metrics {
     public func ascender(
         atSize fontSize: ISO.`32000`.`2`.UserSpace.Size<1>
     ) -> ISO.`32000`.`2`.UserSpace.Height {
-        ascender.scaled(by: fontSize, unitsPerEm: Cardinal(UInt(clamping: unitsPerEm)))
+        ascender.scaled(by: fontSize, unitsPerEm: unitsPerEm)
     }
 
     public func descender(
         atSize fontSize: ISO.`32000`.`2`.UserSpace.Size<1>
     ) -> ISO.`32000`.`2`.UserSpace.Height {
-        descender.scaled(by: fontSize, unitsPerEm: Cardinal(UInt(clamping: unitsPerEm)))
+        descender.scaled(by: fontSize, unitsPerEm: unitsPerEm)
     }
 
     public func xHeight(
         atSize fontSize: ISO.`32000`.`2`.UserSpace.Size<1>
     ) -> ISO.`32000`.`2`.UserSpace.Height {
-        xHeight.scaled(by: fontSize, unitsPerEm: Cardinal(UInt(clamping: unitsPerEm)))
+        xHeight.scaled(by: fontSize, unitsPerEm: unitsPerEm)
     }
 
     public func capHeight(
         atSize fontSize: ISO.`32000`.`2`.UserSpace.Size<1>
     ) -> ISO.`32000`.`2`.UserSpace.Height {
-        capHeight.scaled(by: fontSize, unitsPerEm: Cardinal(UInt(clamping: unitsPerEm)))
+        capHeight.scaled(by: fontSize, unitsPerEm: unitsPerEm)
     }
 }
 

@@ -202,9 +202,9 @@ extension ISO.`32000`.`2`.StandardEncoding {
     @usableFromInline
     static let encodeTable: [UInt32: Byte] = {
         var table: [UInt32: Byte] = [:]
-        for (byte, scalar) in decodeTable.enumerated() {
+        for (byte, scalar) in zip(UInt8.min...UInt8.max, decodeTable) {
             if let scalar {
-                table[scalar.value] = Byte(UInt8(byte))
+                table[scalar.value] = Byte(byte)
             }
         }
         return table

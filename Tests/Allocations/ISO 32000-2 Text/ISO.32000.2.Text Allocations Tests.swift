@@ -246,7 +246,7 @@ import ISO_32000_2
                 )
             )
             Self.record("ISO.`32000`.`2`.Font.Metrics.init(fontFile:)", expected: 2) {
-                Benchmark.consume(ISO.`32000`.`2`.Font.Metrics(fontFile: fontFile))
+                do { Benchmark.consume(try ISO.`32000`.`2`.Font.Metrics(fontFile: fontFile)) } catch {}
             }
         }
 
@@ -403,7 +403,7 @@ import ISO_32000_2
 
         @Test
         func `metrics allocate only the widths they keep`() {
-            let widths = [65: 500] as [UInt32: Int]
+            let widths = [65: 500] as [UInt32: UInt16]
             Self.record("ISO.`32000`.`2`.Font.Metrics.init(widths:defaultWidth:ascender:descender:capHeight:xHeight:leading:unitsPerEm:)", expected: 1) {
                 Benchmark.consume(ISO.`32000`.`2`.Font.Metrics(widths: widths, defaultWidth: 500, ascender: 700, descender: 200, capHeight: 700, xHeight: 500))
             }

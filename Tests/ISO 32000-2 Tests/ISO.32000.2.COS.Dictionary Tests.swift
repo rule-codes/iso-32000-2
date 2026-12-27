@@ -123,4 +123,13 @@ struct `ISO.32000.2.COS.Dictionary Tests` {
         #expect(str.contains(">>"))
         #expect(str.contains("/Type"))
     }
+
+    @Test
+    func `A literal that states a key twice stops, as a dictionary of the standard library does`() async {
+        await #expect(processExitsWith: .failure) {
+            let first = ISO.`32000`.`2`.COS.Name.type
+            let second = ISO.`32000`.`2`.COS.Name.type
+            let _: ISO.`32000`.`2`.COS.Dictionary = [first: .null, second: .null]
+        }
+    }
 }

@@ -166,4 +166,20 @@ struct `ISO.32000.2.COS.Name Tests` {
         let name = try ISO.`32000`.`2`.COS.Name("Caf\u{E9}\u{FF}")
         #expect(name.rawValue == "Caf\u{E9}\u{FF}")
     }
+
+    @Test
+    func `ISO 32000-2 §7.3.5 every delimiter and every byte outside ! to ~ is written as two digits`() throws {
+        let name = try ISO.`32000`.`2`.COS.Name("!#%()/<>[]{}~\u{7F}\u{1}")
+        var buffer: [Byte] = []
+        ISO.`32000`.`2`.COS.Name.serialize(name, into: &buffer)
+        #expect(String(decoding: buffer, as: UTF8.self) == "/!#23#25#28#29#2F#3C#3E#5B#5D#7B#7D~#7F#01")
+    }
+
+    @Test
+    func `A name holds 127 bytes and no more`() throws {
+        #expect(try ISO.`32000`.`2`.COS.Name(String(repeating: "a", count: 127)).utf8.count == 127)
+        #expect(throws: ISO.`32000`.`2`.COS.Name.Error.tooLong(128)) {
+            try ISO.`32000`.`2`.COS.Name(String(repeating: "a", count: 128))
+        }
+    }
 }

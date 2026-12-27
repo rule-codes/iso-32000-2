@@ -44,39 +44,20 @@ extension ISO.`32000`.`2`.Color {
         var value: UInt32 = 0
 
         for byte in scanner {
-            value *= 16
-            switch byte {
-            case UInt8(ascii: "0")...UInt8(ascii: "9"):
-                value += UInt32(byte - UInt8(ascii: "0"))
-
-            case UInt8(ascii: "a")...UInt8(ascii: "f"):
-                value += UInt32(byte - UInt8(ascii: "a") + 10)
-
-            case UInt8(ascii: "A")...UInt8(ascii: "F"):
-                value += UInt32(byte - UInt8(ascii: "A") + 10)
-
-            default:
-                return nil
-            }
+            guard let digit = Character(Unicode.Scalar(byte)).hexDigitValue else { return nil }
+            value = value << 4 | UInt32(truncatingIfNeeded: digit)
         }
 
-        switch scanner.count {
-        case 3:
-
+        if scanner.count == 3 {
             let r = Double((value >> 8) & 0xF) / 15.0
             let g = Double((value >> 4) & 0xF) / 15.0
             let b = Double(value & 0xF) / 15.0
             self = .rgb(r: r, g: g, b: b)
-
-        case 6:
-
+        } else {
             let r = Double((value >> 16) & 0xFF) / 255.0
             let g = Double((value >> 8) & 0xFF) / 255.0
             let b = Double(value & 0xFF) / 255.0
             self = .rgb(r: r, g: g, b: b)
-
-        default:
-            return nil
         }
     }
 }

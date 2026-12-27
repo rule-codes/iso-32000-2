@@ -1044,7 +1044,7 @@ extension ISO.`32000`.`2`.Writer {
             cidToGID = .reference(stream(map, state: &state, into: &buffer))
         }
 
-        let unitsPerEm = max(Int64(embedded.fontFile.head.unitsPerEm), 1)
+        let unitsPerEm = Int64(embedded.metrics.unitsPerEm.count)
         var widths: [ISO.`32000`.`2`.COS.Object] = []
         widths.reserveCapacity(glyphs.count * 2)
         for glyph in glyphs {

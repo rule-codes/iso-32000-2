@@ -53,13 +53,14 @@
 
                 var rgb: [Byte] = []
                 var alpha: [Byte] = []
-                rgb.reserveCapacity(image.width * image.height * 3)
-                alpha.reserveCapacity(image.width * image.height)
-                for i in stride(from: 0, to: image.rawPixels.count, by: 4) {
-                    rgb.append(image.rawPixels[i])
-                    rgb.append(image.rawPixels[i + 1])
-                    rgb.append(image.rawPixels[i + 2])
-                    alpha.append(image.rawPixels[i + 3])
+                rgb.reserveCapacity(image.rawPixels.count / 4 * 3)
+                alpha.reserveCapacity(image.rawPixels.count / 4)
+                var samples = image.rawPixels.makeIterator()
+                while let r = samples.next(), let g = samples.next(), let b = samples.next(), let a = samples.next() {
+                    rgb.append(r)
+                    rgb.append(g)
+                    rgb.append(b)
+                    alpha.append(a)
                 }
                 return (rgb, .deviceRGB, alpha)
 
@@ -67,11 +68,12 @@
 
                 var gray: [Byte] = []
                 var alpha: [Byte] = []
-                gray.reserveCapacity(image.width * image.height)
-                alpha.reserveCapacity(image.width * image.height)
-                for i in stride(from: 0, to: image.rawPixels.count, by: 2) {
-                    gray.append(image.rawPixels[i])
-                    alpha.append(image.rawPixels[i + 1])
+                gray.reserveCapacity(image.rawPixels.count / 2)
+                alpha.reserveCapacity(image.rawPixels.count / 2)
+                var samples = image.rawPixels.makeIterator()
+                while let level = samples.next(), let a = samples.next() {
+                    gray.append(level)
+                    alpha.append(a)
                 }
                 return (gray, .deviceGray, alpha)
 
@@ -82,7 +84,7 @@
                     return (image.rawPixels, .deviceGray, nil)
                 }
                 var rgb: [Byte] = []
-                rgb.reserveCapacity(image.width * image.height * 3)
+                rgb.reserveCapacity(3 * image.rawPixels.count)
                 for index in image.rawPixels {
                     let idx = Int(UInt8(bitPattern: index))
                     if idx < palette.count {

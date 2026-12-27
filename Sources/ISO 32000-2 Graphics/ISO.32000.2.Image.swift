@@ -104,54 +104,41 @@ extension ISO.`32000`.`2`.Image {
         }
     }
 
+    private static func twoBytes(_ bytes: inout ArraySlice<Byte>) -> UInt16? {
+        guard let high = bytes.popFirst(), let low = bytes.popFirst() else { return nil }
+        return UInt16(UInt8(bitPattern: high)) << 8 | UInt16(UInt8(bitPattern: low))
+    }
+
     private static func parseJPEGHeader(
         _ data: [Byte]
     ) throws(Parse.Error) -> (width: Int, height: Int, components: Int) {
-        var offset = 2
+        var rest = data.dropFirst(2)
 
-        while offset < data.index(before: data.endIndex) {
-            guard data[offset] == Byte(bitPattern: 0xFF) else {
-                offset += 1
+        while let first = rest.popFirst() {
+            guard first == Byte(bitPattern: 0xFF) else { continue }
+            guard let next = rest.popFirst() else { break }
+            let marker = UInt8(bitPattern: next)
+
+            switch marker {
+            case 0x00, 0x01, 0xD0...0xD9, 0xFF:
                 continue
-            }
 
-            let marker = data[offset + 1]
-            offset += 2
-
-            guard marker != Byte(bitPattern: 0xFF) && marker != Byte(bitPattern: 0x00) else { continue }
-
-            if marker == Byte(bitPattern: 0xC0) || marker == Byte(bitPattern: 0xC2) {
-                guard offset + 7 < data.count else {
+            case 0xC0, 0xC2:
+                var frame = rest.dropFirst(3)
+                guard
+                    let height = twoBytes(&frame),
+                    let width = twoBytes(&frame),
+                    let components = frame.popFirst()
+                else {
                     throw .truncatedData
                 }
+                return (Int(width), Int(height), Int(UInt8(bitPattern: components)))
 
-                guard
-                    let height16 = UInt16(bytes: data[offset + 3..<offset + 5], endianness: .big),
-                    let width16 = UInt16(bytes: data[offset + 5..<offset + 7], endianness: .big)
-                else {
-                    preconditionFailure("The bounds check above guarantees two-byte dimensions")
-                }
-                let height = Int(height16)
-
-                let width = Int(width16)
-
-                let components = Int(UInt8(bitPattern: data[offset + 7]))
-
-                return (width, height, components)
+            default:
+                var segment = rest
+                guard let length = twoBytes(&segment) else { throw .truncatedData }
+                rest = rest.dropFirst(Int(length))
             }
-
-            if (0xD0...0xD9).contains(UInt8(bitPattern: marker)) || marker == Byte(bitPattern: 0x01) {
-                continue
-            }
-
-            guard offset + 1 < data.count else {
-                throw .truncatedData
-            }
-            guard let length16 = UInt16(bytes: data[offset..<offset + 2], endianness: .big) else {
-                preconditionFailure("The bounds check above guarantees a two-byte length")
-            }
-            let length = Int(length16)
-            offset += length
         }
 
         throw .missingMarker
@@ -160,12 +147,5 @@ extension ISO.`32000`.`2`.Image {
 
 extension ISO.`32000`.`2`.Image {
 
-    public var resourceName: ISO.`32000`.`2`.COS.Name {
-
-        do throws(ISO.`32000`.`2`.COS.Name.Error) {
-            return try .init("Im\(id)")
-        } catch {
-            preconditionFailure("An image resource name is a valid PDF name: \(error)")
-        }
-    }
+    public var resourceName: ISO.`32000`.`2`.COS.Name { .image(id) }
 }

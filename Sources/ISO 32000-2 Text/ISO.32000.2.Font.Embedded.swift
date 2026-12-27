@@ -26,7 +26,7 @@ extension ISO.`32000`.`2`.Font {
             self.data = data
             self.postScriptName = fontFile.postScriptName
             self.isMonospaced = fontFile.post.isFixedPitch
-            self.metrics = ISO.`32000`.`2`.Font.Metrics(fontFile: fontFile)
+            self.metrics = try ISO.`32000`.`2`.Font.Metrics(fontFile: fontFile)
         }
 
     }
@@ -35,7 +35,11 @@ extension ISO.`32000`.`2`.Font {
 extension ISO.`32000`.`2`.Font.Embedded {
 
     public func descriptor(fontName: ISO.`32000`.`2`.COS.Name) -> ISO.`32000`.`2`.Text.FontDescriptors.Descriptor {
-        ISO.`32000`.`2`.Text.FontDescriptors.Descriptor(fontFile: fontFile, fontName: fontName)
+        ISO.`32000`.`2`.Text.FontDescriptors.Descriptor(
+            fontFile: fontFile,
+            fontName: fontName,
+            unitsPerEm: metrics.unitsPerEm
+        )
     }
 
     public func subsetted(for characters: Set<Character>) throws(SubsettingError) -> Self {
@@ -67,13 +71,7 @@ extension ISO.`32000`.`2`.Font.Embedded {
         var missing: [Unicode.Scalar] = []
         var units = text.utf8.makeIterator()
         var decoder = UTF8()
-        decoding: while true {
-            let scalar: Unicode.Scalar
-            switch decoder.decode(&units) {
-            case .scalarValue(let value): scalar = value
-            case .emptyInput: break decoding
-            case .error: scalar = "\u{FFFD}"
-            }
+        while case .scalarValue(let scalar) = decoder.decode(&units) {
             if let glyph = glyph(of: scalar) {
                 codes.append(Byte(UInt8(truncatingIfNeeded: glyph >> 8)))
                 codes.append(Byte(UInt8(truncatingIfNeeded: glyph)))

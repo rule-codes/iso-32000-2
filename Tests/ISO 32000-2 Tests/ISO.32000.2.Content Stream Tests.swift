@@ -13,8 +13,10 @@ struct `ISO.32000.2.Content Stream Tests` {
 
     typealias Builder = ISO.`32000`.`2`.Content.Stream.Builder
 
-    static func text(_ build: (inout Builder) -> Void) -> String {
-        let stream = ISO.`32000`.`2`.Content.Stream { builder in build(&builder) }
+    static func text<Failure: Swift::Error>(
+        _ build: (inout Builder) throws(Failure) -> Void
+    ) throws(Failure) -> String {
+        let stream = try ISO.`32000`.`2`.Content.Stream(build)
         var bytes: [Byte] = []
         ISO.`32000`.`2`.Content.Stream.serialize(stream, into: &bytes)
         return String(decoding: bytes.map(\.underlying), as: UTF8.self)
@@ -188,9 +190,33 @@ struct `ISO.32000.2.Content Stream Tests` {
     }
 
     @Test
-    func `An affine transform writes its six numbers`() {
+    func `An affine transform writes its six numbers`() throws {
         let identity = ISO.`32000`.`2`.Transform<ISO.`32000`.`2`.Space>.identity
-        #expect(Self.text { $0.transform(identity) } == "1 0 0 1 0 0 cm")
-        #expect(Self.text { $0.setTextMatrix(identity) } == "1 0 0 1 0 0 Tm")
+        #expect(try Self.text { try $0.transform(identity) } == "1 0 0 1 0 0 cm")
+        #expect(try Self.text { try $0.setTextMatrix(identity) } == "1 0 0 1 0 0 Tm")
+    }
+
+    @Test
+    func `A text in an embedded font is shown as two bytes a glyph, and the glyphs are kept`() throws {
+        let font = try ISO.`32000`.`2`.Font(data: `ISO.32000.2.Writer Tests`.latoRegular(), resourceName: .f1)
+        let glyph = try #require(font.embeddedSource?.glyph(of: "A"))
+        let stream = try ISO.`32000`.`2`.Content.Stream { builder in
+            builder.setFont(font, size: 12)
+            try builder.showText("A")
+        }
+        #expect(stream.glyphsUsed == [.f1: [glyph]])
+        let shown = [Byte(bitPattern: UInt8(glyph >> 8)), Byte(bitPattern: UInt8(glyph & 0xFF))]
+        let alone = ISO.`32000`.`2`.Content.Stream { $0.showText(shown) }
+        #expect(stream.data.suffix(alone.data.count).elementsEqual(alone.data))
+    }
+
+    @Test
+    func `A text in a standard font is shown in WinAnsiEncoding`() throws {
+        #expect(try Self.text { try $0.showText("Ab") } == "(Ab) Tj")
+    }
+
+    @Test
+    func `A marked content span writes its properties`() {
+        #expect(Self.text { $0.beginActualTextSpan("fi") } == "/Span << /ActualText (fi)>> BDC")
     }
 }

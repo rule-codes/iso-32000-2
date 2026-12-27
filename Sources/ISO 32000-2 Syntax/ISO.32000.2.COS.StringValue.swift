@@ -112,13 +112,8 @@ extension ISO.`32000`.`2`.COS.StringValue {
         result.reserveCapacity(isPDFDoc ? 2 * value.utf8.count + 2 : 4 * value.utf16.count + 6)
         result.append(.ascii.lessThanSign)
 
-        func appendHexadecimal(_ byte: Byte) {
-            result.append(Self.hexChar(byte.underlying >> 4).byte)
-            result.append(Self.hexChar(byte.underlying & 0x0F).byte)
-        }
-
         if isPDFDoc {
-            _ = forEachPDFDocByte { appendHexadecimal($0) }
+            _ = forEachPDFDocByte { ASCII.Hexadecimal.append($0.underlying, to: &result) }
         } else {
 
             result.append(.ascii.F)
@@ -128,7 +123,7 @@ extension ISO.`32000`.`2`.COS.StringValue {
 
             for codeUnit in value.utf16 {
                 for byte in codeUnit.bytes(endianness: .big) {
-                    appendHexadecimal(byte)
+                    ASCII.Hexadecimal.append(byte.underlying, to: &result)
                 }
             }
         }
@@ -137,27 +132,20 @@ extension ISO.`32000`.`2`.COS.StringValue {
         return result
     }
 
-    private static func hexChar(_ nibble: UInt8) -> ASCII.Code {
-        guard let code = ASCII.Hexadecimal.code(nibble, case: .upper) else {
-            preconditionFailure("A nibble has a hexadecimal digit")
-        }
-        return code
-    }
-
     public var preferredFormat: Format {
 
         guard canUsePDFDocEncoding else {
             return .hexadecimal
         }
 
-        var escapeCount = 0
-        var total = 0
+        var escapeCount = 0.0
+        var total = 0.0
         _ = forEachPDFDocByte { byte in
             total += 1
             if ISO.`32000`.`2`.Syntax.Objects.Table.EscapeSequencesInLiteralStrings.escapeTable[byte] != nil { escapeCount += 1 }
         }
 
-        if total > 0 && Double(escapeCount) / Double(total) > 0.25 {
+        if total > 0 && escapeCount / total > 0.25 {
             return .hexadecimal
         }
         return .literal

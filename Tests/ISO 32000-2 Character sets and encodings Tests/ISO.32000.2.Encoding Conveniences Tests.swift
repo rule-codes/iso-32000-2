@@ -176,4 +176,45 @@ struct `ISO.32000.2.Encoding Conveniences Tests` {
         #expect(name.description == "Ae")
         #expect(ISO.`32000`.`2`.GlyphName("Ae") == name)
     }
+
+    @Test
+    func `A text with a character outside the encoding is refused, and names it once`() {
+        let text = "a\u{4E00}b\u{4E00}"
+        #expect([Byte](text, encoding: ISO.`32000`.`2`.WinAnsiEncoding.self) == nil)
+        #expect(ISO.`32000`.`2`.WinAnsiEncoding.encode(["a", "\u{4E00}"] as [Unicode.Scalar]) == nil)
+        let error = #expect(throws: ISO.`32000`.`2`.Unencodable.self) {
+            try [Byte](text, encoding: ISO.`32000`.`2`.WinAnsiEncoding.self, controls: .encoded)
+        }
+        #expect(error?.scalars == ["\u{4E00}"])
+    }
+
+    @Test
+    func `A byte the encoding leaves undefined makes no text`() {
+        let hole = undefined(ISO.`32000`.`2`.StandardEncoding.decode)
+        #expect(String([byte(0x41), hole], encoding: ISO.`32000`.`2`.StandardEncoding.self) == nil)
+        #expect(String([byte(0x41)], encoding: ISO.`32000`.`2`.StandardEncoding.self) == "A")
+    }
+
+    @Test(
+        arguments: [
+            ([], .pdfDocEncoding), ([0xFE], .pdfDocEncoding), ([0xFE, 0xFF], .utf16BE), ([0xFF, 0xFF], .pdfDocEncoding),
+            ([0xFE, 0xFE], .pdfDocEncoding), ([0xEF, 0xBB], .pdfDocEncoding), ([0xEF, 0xBB, 0xBE], .pdfDocEncoding),
+            ([0xEF, 0xBB, 0xBF], .utf8), ([0xEF, 0xBA, 0xBF], .pdfDocEncoding), ([0xEE, 0xBB, 0xBF], .pdfDocEncoding),
+        ] as [([UInt8], ISO.`32000`.`2`.TextStringEncoding)]
+    )
+    func `A byte order mark states the encoding of a text string only when it is whole`(
+        _ bytes: [UInt8],
+        _ encoding: ISO.`32000`.`2`.TextStringEncoding
+    ) {
+        #expect(ISO.`32000`.`2`.PDFDocEncoding.detectEncoding(bytes.map(byte)) == encoding)
+    }
+
+    @Test
+    func `Control characters are kept only when asked`() throws {
+        let encoding = ISO.`32000`.`2`.WinAnsiEncoding.self
+        #expect(try [Byte]("a\u{1}\u{1F} ", encoding: encoding, controls: .preserved) == [0x61, 0x01, 0x1F, 0x20].map(byte))
+        #expect(throws: ISO.`32000`.`2`.Unencodable.self) {
+            try [Byte]("a\u{1}", encoding: encoding, controls: .encoded)
+        }
+    }
 }

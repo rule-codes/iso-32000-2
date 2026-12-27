@@ -20,4 +20,15 @@ struct `ISO.32000.2.Color Tests` {
     func `other lengths and non-hex digits are rejected`(_ hex: String) {
         #expect(ISO.`32000`.`2`.Color(hex: hex) == nil)
     }
+
+    @Test
+    func `hex digits of both cases read alike, from the first to the last of each range`() {
+        #expect(ISO.`32000`.`2`.Color(hex: "09afAF") == .rgb(r: 9.0 / 255, g: 175.0 / 255, b: 175.0 / 255))
+        #expect(ISO.`32000`.`2`.Color(hex: "a0F") == .rgb(r: 10.0 / 15, g: 0, b: 1))
+    }
+
+    @Test(arguments: ["/00", ":00", "@00", "G00", "`00", "g00", "+ff", "0x0", "\u{E9}0"])
+    func `the characters beside the digits are rejected`(_ hex: String) {
+        #expect(ISO.`32000`.`2`.Color(hex: hex) == nil)
+    }
 }

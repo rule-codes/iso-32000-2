@@ -75,9 +75,9 @@ struct `ISO.32000.2.Graphics State Tests` {
     }
 
     @Test
-    func `The transforms multiply into the matrix`() {
+    func `The transforms multiply into the matrix`() throws {
         var stack = Stack(initial: .init())
-        stack.concatenate(.identity)
+        try stack.concatenate(.identity)
         #expect(stack.current.ctm == .identity)
         stack.translate(dx: .quantized(10), dy: .quantized(20))
         #expect(stack.current.ctm[0, 2] == 10)
@@ -88,6 +88,10 @@ struct `ISO.32000.2.Graphics State Tests` {
         var turned = Stack(initial: .init())
         turned.rotate(Angle.Radian.Value<Double>(0))
         #expect(turned.current.ctm == .identity)
+        turned.rotate(Angle.Radian.Value<Double>(1))
+        #expect(turned.current.ctm[0, 1] == -turned.current.ctm[1, 0])
+        #expect(turned.current.ctm[1, 0] > 0.84 && turned.current.ctm[1, 0] < 0.85)
+        #expect(turned.current.ctm[0, 0] == turned.current.ctm[1, 1])
     }
 
     @Test

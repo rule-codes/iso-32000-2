@@ -65,7 +65,7 @@ extension ISO.`32000`.`2`.Syntax.Objects.Table.EscapeSequencesInLiteralStrings {
         from bytes: Bytes
     ) -> [Byte] where Bytes.Element == Byte {
         var result: [Byte] = []
-        result.reserveCapacity(bytes.count + 2)
+        result.reserveCapacity(min(bytes.count, Int.max - 2) + 2)
         serializeLiteralString(bytes, into: &result)
         return result
     }

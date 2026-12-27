@@ -65,6 +65,15 @@ extension ISO.`32000`.`2`.Text.FontDescriptors.Descriptor {
     public init(
         fontFile: ISO.`14496`.`22`.FontFile,
         fontName: ISO.`32000`.`2`.COS.Name
+    ) throws(ISO.`14496`.`22`.FontFile.ParsingError) {
+        let unitsPerEm = try ISO.`32000`.`2`.Font.UnitsPerEm(fontFile)
+        self.init(fontFile: fontFile, fontName: fontName, unitsPerEm: unitsPerEm)
+    }
+
+    init(
+        fontFile: ISO.`14496`.`22`.FontFile,
+        fontName: ISO.`32000`.`2`.COS.Name,
+        unitsPerEm: ISO.`32000`.`2`.Font.UnitsPerEm
     ) {
 
         var flags: Options = []
@@ -79,29 +88,29 @@ extension ISO.`32000`.`2`.Text.FontDescriptors.Descriptor {
             flags.insert(.italic)
         }
 
-        let unitsPerEm = Int(fontFile.head.unitsPerEm)
-        func scale(_ value: Int) -> Int {
-            (value * 1000) / unitsPerEm
+        func scale(_ value: Int32) -> Int {
+            Int(value) * 1000 / unitsPerEm.count
         }
 
         let fontBBox = BoundingBox(
-            llx: scale(Int(fontFile.head.xMin)),
-            lly: scale(Int(fontFile.head.yMin)),
-            urx: scale(Int(fontFile.head.xMax)),
-            ury: scale(Int(fontFile.head.yMax))
+            llx: scale(Int32(fontFile.head.xMin)),
+            lly: scale(Int32(fontFile.head.yMin)),
+            urx: scale(Int32(fontFile.head.xMax)),
+            ury: scale(Int32(fontFile.head.yMax))
         )
 
-        let ascent = ISO.`32000`.`2`.FontDesign.Height(scale(Int(fontFile.hhea.ascender)))
-        let descent = ISO.`32000`.`2`.FontDesign.Height(scale(Int(fontFile.hhea.descender)))
-        let leading = ISO.`32000`.`2`.FontDesign.Height(scale(Int(fontFile.hhea.lineGap)))
+        let height = scale(Int32(fontFile.hhea.ascender))
+        let ascent = ISO.`32000`.`2`.FontDesign.Height(height)
+        let descent = ISO.`32000`.`2`.FontDesign.Height(scale(Int32(fontFile.hhea.descender)))
+        let leading = ISO.`32000`.`2`.FontDesign.Height(scale(Int32(fontFile.hhea.lineGap)))
 
         let capHeight = ascent
-        let xHeight = ISO.`32000`.`2`.FontDesign.Height(ascent.underlying * 2 / 3)
+        let xHeight = ISO.`32000`.`2`.FontDesign.Height(height * 2 / 3)
 
         let stemV = ISO.`32000`.`2`.FontDesign.Width(80)
 
         let missingWidth = ISO.`32000`.`2`.FontDesign.Width(
-            scale(Int(fontFile.hmtx.advanceWidth(for: 0)))
+            scale(Int32(fontFile.hmtx.advanceWidth(for: 0)))
         )
 
         self.init(

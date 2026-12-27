@@ -44,7 +44,7 @@ import ISO_32000_2
         func `a stack concatenates a transform in place`() {
             var stack = ISO.`32000`.`2`.Graphics.State.Stack(initial: ISO.`32000`.`2`.Graphics.State.Device.Independent(textState: ()))
             Self.record("ISO.`32000`.`2`.Graphics.State.Stack.concatenate(_:)", expected: 0) {
-                stack.concatenate(.init(rows: [[1, 0, 2], [0, 1, 3], [0, 0, 1]]))
+                do { try stack.concatenate(.init(rows: [[1, 0, 2], [0, 1, 3], [0, 0, 1]])) } catch {}
             }
         }
 

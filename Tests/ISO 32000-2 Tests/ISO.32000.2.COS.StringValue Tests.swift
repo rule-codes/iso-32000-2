@@ -139,4 +139,31 @@ struct `ISO.32000.2.COS.StringValue Tests` {
         let upper = ISO.`32000`.`2`.COS.StringValue("TEST")
         #expect(lower != upper)
     }
+
+    @Test
+    func `Hexadecimal writes every digit of both encodings`() {
+        let bytes: [UInt8] = [0x09, 0x31, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFA]
+        let text = ISO.`32000`.`2`.COS.StringValue(pdfStringBytes: bytes.map(Byte.init(bitPattern:)))
+        #expect(text.asHexadecimal() == [Byte](utf8: "<093123456789ABCDEFFA>"))
+        #expect(ISO.`32000`.`2`.COS.StringValue("\u{89AB}\u{CDEF}").asHexadecimal() == [Byte](utf8: "<FEFF89ABCDEF>"))
+    }
+
+    @Test
+    func `A text is written as hexadecimal from more than one escape in four, or outside PDFDocEncoding`() {
+        #expect(ISO.`32000`.`2`.COS.StringValue("(abc").preferredFormat == .literal)
+        #expect(ISO.`32000`.`2`.COS.StringValue("(ab").preferredFormat == .hexadecimal)
+        #expect(ISO.`32000`.`2`.COS.StringValue("").preferredFormat == .literal)
+        #expect(ISO.`32000`.`2`.COS.StringValue("\u{4F60}").preferredFormat == .hexadecimal)
+    }
+
+    @Test(
+        arguments: [
+            ([0x41, 0xA0], "A\u{20AC}"), ([0x41], "A"), ([], ""), ([0xFE, 0x41], "\u{FE}A"), ([0xEF, 0xBB, 0x41], "\u{EF}\u{BB}A"),
+            ([0xFE, 0xFF, 0x4F, 0x60, 0x00, 0x41], "\u{4F60}A"),
+            ([0xEF, 0xBB, 0xBF, 0xC3, 0xA9], "\u{E9}"),
+        ] as [([UInt8], String)]
+    )
+    func `The first bytes of a text string state its encoding`(_ bytes: [UInt8], _ text: String) {
+        #expect(ISO.`32000`.`2`.COS.StringValue(pdfStringBytes: bytes.map(Byte.init(bitPattern:))).value == text)
+    }
 }

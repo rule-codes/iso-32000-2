@@ -8,32 +8,30 @@ import Quantizer
 extension ISO.`32000`.`2`.Graphics.State {
 
     public struct Stack<State: Sendable>: Sendable {
-        private var states: [State]
+        public var current: State
+
+        private var saved: [State]
 
         public init(initial: State) {
-            self.states = [initial]
+            self.current = initial
+            self.saved = []
         }
     }
 }
 
 extension ISO.`32000`.`2`.Graphics.State.Stack {
-    public var current: State {
-        get { states[states.index(before: states.endIndex)] }
-        set { states[states.index(before: states.endIndex)] = newValue }
-    }
-
     public var depth: Int {
-        states.count
+        saved.count + 1
     }
 
     public mutating func save() {
-        states.append(current)
+        saved.append(current)
     }
 
     @discardableResult
     public mutating func restore() -> Bool {
-        guard states.count > 1 else { return false }
-        states.removeLast()
+        guard let last = saved.popLast() else { return false }
+        current = last
         return true
     }
 
@@ -56,11 +54,8 @@ extension ISO.`32000`.`2`.Graphics.State.Stack {
     @inlinable
     public mutating func concatenate<TextState>(
         _ transform: ISO.`32000`.`2`.Transform<ISO.`32000`.`2`.Space>
-    ) where State == ISO.`32000`.`2`.Graphics.State.Device.Independent<TextState> {
-        precondition(
-            transform[2, 0] == 0 && transform[2, 1] == 0 && transform[2, 2] == 1,
-            "PDF requires an affine homogeneous matrix"
-        )
+    ) throws(ISO.`32000`.`2`.NonAffine) where State == ISO.`32000`.`2`.Graphics.State.Device.Independent<TextState> {
+        try ISO.`32000`.`2`.NonAffine.check(transform)
         current.ctm *= transform
     }
 
@@ -69,7 +64,7 @@ extension ISO.`32000`.`2`.Graphics.State.Stack {
         dx: ISO.`32000`.`2`.UserSpace.Dx,
         dy: ISO.`32000`.`2`.UserSpace.Dy
     ) where State == ISO.`32000`.`2`.Graphics.State.Device.Independent<TextState> {
-        concatenate(.init(rows: [[1, 0, dx.underlying], [0, 1, dy.underlying], [0, 0, 1]]))
+        current.ctm *= .init(rows: [[1, 0, dx.underlying], [0, 1, dy.underlying], [0, 0, 1]])
     }
 
     @inlinable
@@ -77,7 +72,7 @@ extension ISO.`32000`.`2`.Graphics.State.Stack {
         x: ISO.`32000`.`2`.UserSpace.X,
         y: ISO.`32000`.`2`.UserSpace.Y
     ) where State == ISO.`32000`.`2`.Graphics.State.Device.Independent<TextState> {
-        concatenate(.init(rows: [[x.underlying, 0, 0], [0, y.underlying, 0], [0, 0, 1]]))
+        current.ctm *= .init(rows: [[x.underlying, 0, 0], [0, y.underlying, 0], [0, 0, 1]])
     }
 
     @inlinable
@@ -86,7 +81,7 @@ extension ISO.`32000`.`2`.Graphics.State.Stack {
     ) where State == ISO.`32000`.`2`.Graphics.State.Device.Independent<TextState> {
         let c = angle.cos.value
         let s = angle.sin.value
-        concatenate(.init(rows: [[c, -s, 0], [s, c, 0], [0, 0, 1]]))
+        current.ctm *= .init(rows: [[c, -s, 0], [s, c, 0], [0, 0, 1]])
     }
 
     @inlinable
