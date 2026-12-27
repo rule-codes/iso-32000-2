@@ -111,7 +111,6 @@ extension ISO.`32000`.`2`.Color {
 
 extension ISO.`32000`.`2`.Color {
 
-    /// ISO 32000-1, 10.3.2 and 10.3.3: the weights of the NTSC standard; the black of CMYK counts whole.
     public var toGray: Self {
         switch self {
         case .gray:
@@ -125,7 +124,6 @@ extension ISO.`32000`.`2`.Color {
         }
     }
 
-    /// ISO 32000-1, 10.3.2 and 10.3.5: the black of CMYK is added to each of the other components.
     public var toRGB: Self {
         switch self {
         case .gray(let g):
