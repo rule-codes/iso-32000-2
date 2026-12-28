@@ -179,6 +179,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
 
 extension ISO.`32000`.`2`.Font.Metrics {
 
+    // SOURCE: Adobe, Core 14 AFM files, Helvetica.afm (notice in NOTICE.md)
     public static let helvetica = Self(
         widths: [
 
@@ -303,6 +304,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         xHeight: 523
     )
 
+    // SOURCE: Adobe, Core 14 AFM files, Helvetica-Bold.afm (notice in NOTICE.md)
     public static let helveticaBold = Self(
         widths: [
             32: 278, 33: 333, 34: 474, 35: 556, 36: 556, 37: 889, 38: 722, 39: 238,
@@ -328,6 +330,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         xHeight: 532
     )
 
+    // SOURCE: Adobe, Core 14 AFM files, Times-Roman.afm (notice in NOTICE.md)
     public static let timesRoman = Self(
         widths: [
             32: 250, 33: 333, 34: 408, 35: 500, 36: 500, 37: 833, 38: 778, 39: 180,
@@ -353,6 +356,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         xHeight: 450
     )
 
+    // SOURCE: Adobe, Core 14 AFM files, Times-Bold.afm (notice in NOTICE.md)
     public static let timesBold = Self(
         widths: [
             32: 250, 33: 333, 34: 555, 35: 500, 36: 500, 37: 1000, 38: 833, 39: 278,
@@ -378,6 +382,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         xHeight: 461
     )
 
+    // SOURCE: Adobe, Core 14 AFM files, Courier.afm (notice in NOTICE.md)
     public static let courier = Self(
         widths: [:],
         defaultWidth: 600,
@@ -387,6 +392,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         xHeight: 426
     )
 
+    // SOURCE: Adobe, Core 14 AFM files, Symbol.afm (notice in NOTICE.md)
     public static let symbol = Self(
         widths: [:],
         defaultWidth: 500,
@@ -396,6 +402,7 @@ extension ISO.`32000`.`2`.Font.Metrics {
         xHeight: 0
     )
 
+    // SOURCE: Adobe, Core 14 AFM files, ZapfDingbats.afm (notice in NOTICE.md)
     public static let zapfDingbats = Self(
         widths: [:],
         defaultWidth: 500,

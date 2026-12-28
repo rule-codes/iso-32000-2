@@ -201,6 +201,7 @@ extension ISO.`32000`.`2`.GlyphName: CustomStringConvertible {
     }
 }
 
+// SOURCE: Adobe, Adobe Glyph List, glyphlist.txt (notice in NOTICE.md)
 extension ISO.`32000`.`2`.GlyphName {
 
     public static let A = ISO.`32000`.`2`.GlyphName("A")
