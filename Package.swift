@@ -41,7 +41,7 @@ let package = Package(
     ],
     dependencies: [
 
-        .package(url: "https://github.com/rule-codes/iso", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-32000", branch: "main"),
 
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
@@ -111,7 +111,7 @@ let package = Package(
             dependencies: [
                 .target(name: "ISO 32000-2"),
                 .product(name: "Space", package: "space"),
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .product(name: "Geometry", package: "geometry"),
                 .product(name: "Quantizer", package: "quantizer"),
                 .product(name: "Byte", package: "byte"),
@@ -120,7 +120,7 @@ let package = Package(
         .target(
             name: "ISO 32000-2 Syntax",
             dependencies: [
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .target(name: "ISO 32000-2"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Ordinal", package: "ordinal"),
@@ -137,7 +137,7 @@ let package = Package(
             name: "ISO 32000-2 Graphics",
             dependencies: [
                 .product(name: "Product Macro", package: "product"),
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .target(name: "ISO 32000-2"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Quantizer", package: "quantizer"),
@@ -165,7 +165,7 @@ let package = Package(
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Formatter", package: "formatter"),
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .target(name: "ISO 32000-2"),
                 .product(name: "ISO 9899", package: "iso-9899"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
@@ -185,7 +185,7 @@ let package = Package(
             name: "ISO 32000-2 Interactive features",
             dependencies: [
                 .product(name: "Product Macro", package: "product"),
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .target(name: "ISO 32000-2"),
                 .target(name: "ISO 32000-2 Text"),
                 .target(name: "ISO 32000-2 Character sets and encodings"),
@@ -239,7 +239,7 @@ let package = Package(
         .target(
             name: "ISO 32000-2 Flate",
             dependencies: [
-                .product(name: "ISO", package: "iso", condition: .when(traits: ["Flate"])),
+                .product(name: "ISO", package: "iso-publications", condition: .when(traits: ["Flate"])),
                 .target(name: "ISO 32000-2"),
                 .target(name: "ISO 32000-2 Graphics"),
                 .target(name: "ISO 32000-2 Interactive features"),
@@ -255,14 +255,14 @@ let package = Package(
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["PNG"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["PNG"])),
                 .product(name: "IETF RFC 1950", package: "ietf-rfc-1950", condition: .when(traits: ["PNG"])),
-                .product(name: "ISO", package: "iso", condition: .when(traits: ["PNG"])),
+                .product(name: "ISO", package: "iso-publications", condition: .when(traits: ["PNG"])),
                 .product(name: "W3C PNG", package: "w3c-png", condition: .when(traits: ["PNG"])),
             ]
         ),
         .testTarget(
             name: "ISO 32000-2 Character sets and encodings Tests",
             dependencies: [
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .target(name: "ISO 32000-2 Terms and definitions"),
                 .target(name: "ISO 32000-2 Character sets and encodings"),
                 .target(name: "ISO 32000-2"),
@@ -274,7 +274,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Geometry", package: "geometry"),
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .target(name: "ISO 32000-2 Character sets and encodings"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Space", package: "space"),
