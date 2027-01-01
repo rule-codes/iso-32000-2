@@ -10,7 +10,7 @@ extension ISO.`32000`.`2`.ZapfDingbatsEncoding {
 
     public static let name: String = "ZapfDingbatsEncoding"
 
-    public static let decodeTable: [Unicode.Scalar?] = [
+    public static let decodeTable: InlineArray<256, Unicode.Scalar?> = [
 
         nil, nil, nil, nil, nil, nil, nil, nil,
         nil, nil, nil, nil, nil, nil, nil, nil,
@@ -227,8 +227,8 @@ extension ISO.`32000`.`2`.ZapfDingbatsEncoding {
     @usableFromInline
     static let encodeTable: [UInt32: Byte] = {
         var table: [UInt32: Byte] = [:]
-        for (byte, scalar) in zip(UInt8.min...UInt8.max, decodeTable) {
-            if let scalar {
+        for byte in UInt8.min...UInt8.max {
+            if let scalar = decodeTable[Int(byte)] {
                 table[scalar.value] = Byte(byte)
             }
         }

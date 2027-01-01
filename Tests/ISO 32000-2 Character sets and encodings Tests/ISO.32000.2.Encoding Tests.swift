@@ -446,7 +446,7 @@ extension `ISO.32000.2.MacExpertEncoding Tests` {
 
         @Test
         func `Annex D defines 165 codes`() {
-            #expect(ISO.`32000`.`2`.MacExpertEncoding.decodeTable.compactMap { $0 }.count == 165)
+            #expect(ISO.`32000`.`2`.MacExpertEncoding.decodeTable.indices.count { ISO.`32000`.`2`.MacExpertEncoding.decodeTable[$0] != nil } == 165)
         }
 
         @Test

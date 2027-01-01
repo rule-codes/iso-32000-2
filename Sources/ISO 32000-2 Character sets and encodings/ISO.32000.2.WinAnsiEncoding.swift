@@ -10,7 +10,7 @@ extension ISO.`32000`.`2`.WinAnsiEncoding {
 
     public static let name: String = "WinAnsiEncoding"
 
-    public static let decodeTable: [Unicode.Scalar?] = [
+    public static let decodeTable: InlineArray<256, Unicode.Scalar?> = [
 
         nil, nil, nil, nil, nil, nil, nil, nil,
         nil, nil, nil, nil, nil, nil, nil, nil,

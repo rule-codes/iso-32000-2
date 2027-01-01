@@ -13,7 +13,7 @@ extension ISO.`32000`.`2` {
 
         static func canEncode(_ scalar: Unicode.Scalar) -> Bool
 
-        static var decodeTable: [Unicode.Scalar?] { get }
+        static var decodeTable: InlineArray<256, Unicode.Scalar?> { get }
     }
 }
 
