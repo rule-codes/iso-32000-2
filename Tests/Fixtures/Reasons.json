@@ -1,112 +1,105 @@
 [
   {
     "place": "Sources/ISO 32000-2 Syntax/ISO.32000.2.COS.Dictionary.swift init precondition",
-    "digest": "2d4eb2371848e83d-d7edf7e083b670c4",
+    "digest": "cb4e76a565d46111-03597f78fc8f0f9d",
     "claim": "precondition",
     "reason": "ExpressibleByDictionaryLiteral.init(dictionaryLiteral:) can neither throw nor return nil. ISO 32000-2, 7.3.7, lets no two entries of a dictionary have the same key and gives the value of a repeated key no meaning, so no answer is right; it stops as a literal of Swift.Dictionary does. init(_:) and the subscript take keys that are not known in the code.",
     "writer": 9945
   },
   {
-    "place": "Sources/ISO 32000-2 Character sets and encodings/ISO.32000.2.GlyphName.swift init unseen",
-    "digest": "6d5a0198ae2e6f64-fed85c71a7512310",
-    "claim": "safe",
-    "reason": "StaticString.withUTF8Buffer(_:) takes every StaticString: for one that holds a single scalar it encodes that scalar into a buffer of its own first. The closure only maps the buffer it is given with Byte.init(bitPattern:), which takes every UInt8.",
-    "writer": 9750
-  },
-  {
     "place": "Sources/ISO 32000-2 Character sets and encodings/ISO.32000.2.MacExpertEncoding.swift decode index",
-    "digest": "b82a9230e6c27943-b50564e498602295",
+    "digest": "5f2d73c79191823a-87b42fb474dfed1c",
     "claim": "safe",
     "reason": "The index is byte.underlying, a UInt8, so it is 0 to 255, and decodeTable is a constant array literal of 256 elements, one for each byte.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Character sets and encodings/ISO.32000.2.MacRomanEncoding.swift decode index",
-    "digest": "fc5a2522200947d3-21e05d4cf06d0533",
+    "digest": "fad51f616a7e8b81-9379daf63f59aaf0",
     "claim": "safe",
     "reason": "The index is byte.underlying, a UInt8, so it is 0 to 255, and decodeTable is a constant array literal of 256 elements, one for each byte.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Character sets and encodings/ISO.32000.2.PDFDocEncoding.swift decode index",
-    "digest": "d59c429d10b44af5-2c0824355b6e6b2b",
+    "digest": "b5c2f928a8dc526f-28eb0247fe2f69d2",
     "claim": "safe",
     "reason": "The index is byte.underlying, a UInt8, so it is 0 to 255, and decodeTable is a constant array literal of 256 elements, one for each byte.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Character sets and encodings/ISO.32000.2.StandardEncoding.swift decode index",
-    "digest": "cff9e6e284f94b88-870d9e3e672a9703",
+    "digest": "c164272114510a73-1e039155307355d2",
     "claim": "safe",
     "reason": "The index is byte.underlying, a UInt8, so it is 0 to 255, and decodeTable is a constant array literal of 256 elements, one for each byte.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Character sets and encodings/ISO.32000.2.SymbolEncoding.swift decode index",
-    "digest": "d972edfad86b361b-f1faf10925afb83b",
+    "digest": "6c9765663c187657-f0423734b92ad0f0",
     "claim": "safe",
     "reason": "The index is byte.underlying, a UInt8, so it is 0 to 255, and decodeTable is a constant array literal of 256 elements, one for each byte.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Character sets and encodings/ISO.32000.2.WinAnsiEncoding.swift decode index",
-    "digest": "1352bb7c581fee1e-ff4bb87c7b65b82d",
+    "digest": "24bfe093de8a00a6-d9ff95639a4adb66",
     "claim": "safe",
     "reason": "The index is byte.underlying, a UInt8, so it is 0 to 255, and decodeTable is a constant array literal of 256 elements, one for each byte.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Character sets and encodings/ISO.32000.2.ZapfDingbatsEncoding.swift decode index",
-    "digest": "e094d8814ab0ca08-5aee38b896bb9e33",
+    "digest": "d6451cf7fce21c47-115ee506642f3b64",
     "claim": "safe",
     "reason": "The index is byte.underlying, a UInt8, so it is 0 to 255, and decodeTable is a constant array literal of 256 elements, one for each byte.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Syntax/ISO.32000.2.Syntax.Objects.NumericObjects.PDFNumber.swift serializeReal conversion",
-    "digest": "8fd287de4f98da62-e32be1086dc5e2da",
+    "digest": "3ac57a1ed7bc9379-b2fdbfd8e6b5f15c",
     "claim": "safe",
     "reason": "The guard on isFinite above lets no infinity and no NaN through, magnitude is value.magnitude and so not negative, and the conditional on the same line converts only a magnitude below 0x1p64.",
     "writer": 9945
   },
   {
     "place": "Sources/ISO 32000-2 Syntax/ISO.32000.2.Syntax.Objects.NumericObjects.PDFNumber.swift serializeReal conversion",
-    "digest": "70b91cc6553926cb-e32be1086dc5e2da",
+    "digest": "1cc500ed3f12cf86-b2fdbfd8e6b5f15c",
     "claim": "safe",
     "reason": "The value is finite by the guard on isFinite. fracPart is magnitude - Double(intPart) for a magnitude below 0x1p53, where that difference is exact, so it is 0 or more and below 1, and the rounded product is 0 to 100000.",
     "writer": 9945
   },
   {
     "place": "Sources/ISO 32000-2 Text/ISO.32000.2.Font.Metrics.swift width arithmetic",
-    "digest": "c7eff74ad5a94760-07bf64d3fec8ef06",
+    "digest": "25803a0c8c6d2382-f5f588170d0aec00",
     "claim": "safe",
     "reason": "winAnsiByteWidths holds UInt16 values, so one step adds at most 65535, and the sum passes Int.max only after more than 2^47 bytes, more than any memory holds and days of work for a collection that makes its elements.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Text/ISO.32000.2.Font.Metrics.swift width arithmetic",
-    "digest": "67b2b4da7e6374e6-e537b65565bbe503",
+    "digest": "df298f19dd762a23-92896d94d0673970",
     "claim": "safe",
     "reason": "winAnsiByteWidths holds UInt16 values, so one step adds at most 65535, and the sum passes Int.max only after more than 2^47 bytes, more than any memory holds and days of work for a collection that makes its elements.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Text/ISO.32000.2.Text.FontDescriptors.Descriptor.swift init arithmetic",
-    "digest": "f8e0b434f9b4c9db-0b89dc3c873c58c4",
+    "digest": "dd74ef4a5cf8b751-9a0b5d7baa75d2f1",
     "claim": "safe",
     "reason": "Font.UnitsPerEm.count is 1 or more: init?(_:) returns nil for units that are not above 0, init() sets 1000, and init(_: FontFile) goes through init?(_:). The dividend is an Int32 times 1000, which fits an Int.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Text/ISO.32000.2.Text.FontDescriptors.Descriptor.swift init arithmetic",
-    "digest": "ebed5c12aaf47737-0b89dc3c873c58c4",
+    "digest": "96ec869492a889f2-9a0b5d7baa75d2f1",
     "claim": "safe",
     "reason": "height is scale(_:) of an Int16, which gives at most Int32.max * 1000 in magnitude, because Font.UnitsPerEm.count is 1 or more; twice that fits an Int.",
     "writer": 9750
   },
   {
     "place": "Sources/ISO 32000-2 Interactive features/ISO.32000.2.Writer.swift writeEmbeddedCompositeFont arithmetic",
-    "digest": "5ba78d51bef7b42b-461bf9ab1ed8fbfa",
+    "digest": "1786d058feb2e4b9-b628edcc022cb0f8",
     "claim": "safe",
     "reason": "Font.UnitsPerEm.count is 1 or more: init?(_:) returns nil for units that are not above 0, init() sets 1000, and init(_: FontFile) goes through init?(_:). The dividend is a UInt16 times 1000, which fits an Int.",
     "writer": 9945
