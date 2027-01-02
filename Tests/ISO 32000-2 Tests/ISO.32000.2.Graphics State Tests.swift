@@ -159,10 +159,10 @@ struct `ISO.32000.2.Graphics State Tests` {
         let data = [Byte(bitPattern: 0)]
         let make = {
             ISO.`32000`.`2`.Image(
-                pixelWidth: Cardinal(UInt(1)),
-                pixelHeight: Cardinal(UInt(1)),
+                pixelWidth: Cardinal.one,
+                pixelHeight: Cardinal.one,
                 colorSpace: .deviceGray,
-                bitsPerComponent: Cardinal(UInt(8)),
+                bitsPerComponent: Cardinal(8),
                 filter: .dctDecode,
                 data: data
             )
@@ -194,7 +194,7 @@ struct `ISO.32000.2.Graphics State Tests` {
 
     @Test
     func `A broken JPEG is refused`() {
-        let bytes = { (values: [UInt8]) in values.map { Byte(bitPattern: $0) } }
+        let bytes = { (values: [UInt8]) in [Byte](bitPatterns: values) }
         for data in [
             bytes([0x00, 0x00]),
             Self.jpeg(components: 2),

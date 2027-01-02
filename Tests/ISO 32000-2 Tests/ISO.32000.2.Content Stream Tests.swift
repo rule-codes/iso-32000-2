@@ -19,7 +19,7 @@ struct `ISO.32000.2.Content Stream Tests` {
         let stream = try ISO.`32000`.`2`.Content.Stream(build)
         var bytes: [Byte] = []
         ISO.`32000`.`2`.Content.Stream.serialize(stream, into: &bytes)
-        return String(decoding: bytes.map(\.underlying), as: UTF8.self)
+        return String(decoding: bytes, as: UTF8.self)
     }
 
     @Test

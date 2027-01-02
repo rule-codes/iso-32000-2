@@ -143,7 +143,7 @@ struct `ISO.32000.2.COS.StringValue Tests` {
     @Test
     func `Hexadecimal writes every digit of both encodings`() {
         let bytes: [UInt8] = [0x09, 0x31, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFA]
-        let text = ISO.`32000`.`2`.COS.StringValue(pdfStringBytes: bytes.map(Byte.init(bitPattern:)))
+        let text = ISO.`32000`.`2`.COS.StringValue(pdfStringBytes: [Byte](bitPatterns: bytes))
         #expect(text.asHexadecimal() == [Byte](utf8: "<093123456789ABCDEFFA>"))
         #expect(ISO.`32000`.`2`.COS.StringValue("\u{89AB}\u{CDEF}").asHexadecimal() == [Byte](utf8: "<FEFF89ABCDEF>"))
     }
@@ -164,6 +164,6 @@ struct `ISO.32000.2.COS.StringValue Tests` {
         ] as [([UInt8], String)]
     )
     func `The first bytes of a text string state its encoding`(_ bytes: [UInt8], _ text: String) {
-        #expect(ISO.`32000`.`2`.COS.StringValue(pdfStringBytes: bytes.map(Byte.init(bitPattern:))).value == text)
+        #expect(ISO.`32000`.`2`.COS.StringValue(pdfStringBytes: [Byte](bitPatterns: bytes)).value == text)
     }
 }

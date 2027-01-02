@@ -26,6 +26,6 @@ extension ISO.`32000`.`2`.Version {
     }
 
     public var headerBytes: [Byte] {
-        header.utf8.map(Byte.init(bitPattern:))
+        [Byte](utf8: header)
     }
 }

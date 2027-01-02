@@ -35,8 +35,7 @@ struct `ISO.32000.2.Writer Content Tests` {
 
     static func image() throws -> ISO.`32000`.`2`.Image {
         try ISO.`32000`.`2`.Image(
-            jpeg: [0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x01, 0x00, 0x01, 0x03, 0x00, 0x00, 0x00]
-                .map { (value: UInt8) in Byte(bitPattern: value) }
+            jpeg: [Byte](bitPatterns: [0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x01, 0x00, 0x01, 0x03, 0x00, 0x00, 0x00])
         )
     }
 
@@ -115,7 +114,7 @@ struct `ISO.32000.2.Writer Content Tests` {
     }
 
     static func shown(_ text: String, in bytes: [UInt8]) throws -> (font: ISO.`32000`.`2`.Font, text: String) {
-        let font = try ISO.`32000`.`2`.Font(data: bytes.map { Byte(bitPattern: $0) }, resourceName: try .init("F98"))
+        let font = try ISO.`32000`.`2`.Font(data: [Byte](bitPatterns: bytes), resourceName: try .init("F98"))
         let stream = try ISO.`32000`.`2`.Content.Stream { builder in
             builder.setFont(font, size: .init(.init(12)))
             try builder.showText(text)

@@ -15,8 +15,8 @@ struct `ISO.32000.2.Form Tests` {
     typealias Form = ISO.`32000`.`2`.Form
     typealias Field = ISO.`32000`.`2`.Form.Field
 
-    static let two = Ordinal(UInt(2))
-    static let three = Ordinal(UInt(3))
+    static let two = Ordinal(2)
+    static let three = Ordinal(3)
 
     @Test
     func `The flag sets keep their bits`() {
@@ -40,7 +40,7 @@ struct `ISO.32000.2.Form Tests` {
             value: .text("v"),
             defaultValue: .name("d"),
             additionalActions: Self.three,
-            content: .text(.init(maxLength: Cardinal(UInt(10)), defaultAppearance: "da", richText: "r", defaultStyle: "ds"))
+            content: .text(.init(maxLength: Cardinal(10), defaultAppearance: "da", richText: "r", defaultStyle: "ds"))
         )
         #expect(field.parent == 2 && field.kids == [4] && field.additionalActions == 3)
         #expect(field.partialName == "p" && field.alternateName == "a" && field.mappingName == "m")
@@ -58,7 +58,7 @@ struct `ISO.32000.2.Form Tests` {
 
     @Test
     func `The field contents keep their parts`() {
-        let text = Field.Text(maxLength: Cardinal(UInt(10)), richText: "r", defaultStyle: "s")
+        let text = Field.Text(maxLength: Cardinal(10), richText: "r", defaultStyle: "s")
         #expect(text.maxLength == 10 && text.richText == "r" && text.defaultStyle == "s")
         let fit = Field.Button.Fit(proportional: false, horizontalAlignment: 0, verticalAlignment: 1, fitToBounds: true)
         #expect(!fit.proportional && fit.horizontalAlignment == 0)
@@ -69,7 +69,7 @@ struct `ISO.32000.2.Form Tests` {
             downCaption: "d",
             normalIcon: Self.two,
             rolloverIcon: Self.three,
-            downIcon: Ordinal(UInt(4)),
+            downIcon: Ordinal(4),
             iconFit: fit,
             options: ["o"]
         )

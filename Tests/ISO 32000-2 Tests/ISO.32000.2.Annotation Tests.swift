@@ -15,7 +15,7 @@ struct `ISO.32000.2.Annotation Tests` {
 
     typealias Annotation = ISO.`32000`.`2`.Annotation
 
-    static let two = Ordinal(UInt(2))
+    static let two = Ordinal(2)
 
     @Test
     func `The markup subtypes are those of table 171`() {
@@ -118,8 +118,8 @@ struct `ISO.32000.2.Annotation Tests` {
             rolloverCaption: "r",
             alternateCaption: "a",
             normalIcon: Self.two,
-            rolloverIcon: Ordinal(UInt(3)),
-            alternateIcon: Ordinal(UInt(4))
+            rolloverIcon: Ordinal(3),
+            alternateIcon: Ordinal(4)
         )
         #expect(characteristics.normalCaption == "n" && characteristics.rolloverCaption == "r")
         #expect(characteristics.alternateCaption == "a")
@@ -128,7 +128,7 @@ struct `ISO.32000.2.Annotation Tests` {
         let widget = Annotation.Widget(
             appearanceCharacteristics: characteristics,
             action: Self.two,
-            additionalActions: Ordinal(UInt(3))
+            additionalActions: Ordinal(3)
         )
         #expect(widget.action == 2 && widget.additionalActions == 3)
         #expect(widget.appearanceCharacteristics == characteristics)

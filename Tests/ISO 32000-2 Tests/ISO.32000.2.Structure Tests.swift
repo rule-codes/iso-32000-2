@@ -14,7 +14,7 @@ import Testing
 struct `ISO.32000.2.Structure Tests` {
 
     static func text(_ bytes: [Byte]) -> String {
-        String(decoding: bytes.map(\.underlying), as: UTF8.self)
+        String(decoding: bytes, as: UTF8.self)
     }
 
     static func written<Value>(_ write: (Value, inout [Byte]) -> Void, _ value: Value) -> String {
@@ -36,7 +36,7 @@ struct `ISO.32000.2.Structure Tests` {
 
     @Test
     func `A header cell writes its spans and the headers it names`() {
-        let two = Cardinal(UInt(2))
+        let two = Cardinal(2)
         #expect(ISO.`32000`.`2`.TD.Row(span: two).span == 2)
         #expect(ISO.`32000`.`2`.TD.Col(span: two).span == 2)
         let cell = ISO.`32000`.`2`.TH(
@@ -51,7 +51,7 @@ struct `ISO.32000.2.Structure Tests` {
 
     @Test
     func `An indirect reference writes as its numbers and R`() {
-        let reference = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(UInt(7)), generation: Cardinal(UInt(1)))
+        let reference = ISO.`32000`.`2`.COS.IndirectReference(objectNumber: Ordinal(7), generation: Cardinal.one)
         #expect(reference.description == "7 1 R")
         #expect(Self.written(ISO.`32000`.`2`.COS.IndirectReference.serialize(_:into:), reference) == "7 1 R")
     }
@@ -92,7 +92,7 @@ struct `ISO.32000.2.Structure Tests` {
         #expect(throws: ISO.`32000`.`2`.Unencodable.self) {
             try ISO.`32000`.`2`.COS.StringValue("\u{4E00}").asLiteralWinAnsi()
         }
-        let bytes = "a)".utf8.map { Byte(bitPattern: $0) }
+        let bytes = [Byte](utf8: "a)")
         #expect(Self.text(ISO.`32000`.`2`.Syntax.Objects.Table.EscapeSequencesInLiteralStrings.literalString(from: bytes)) == "(a\\))")
     }
 

@@ -11,7 +11,7 @@ struct `ISO.32000.2.Image.Parse Tests` {
     typealias Image = ISO.`32000`.`2`.Image
 
     static func image(_ bytes: [UInt8]) throws(Image.Parse.Error) -> Image {
-        try Image(jpeg: bytes.map(Byte.init(bitPattern:)))
+        try Image(jpeg: [Byte](bitPatterns: bytes))
     }
 
     static func frame(_ marker: UInt8, components: UInt8) -> [UInt8] {

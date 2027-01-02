@@ -40,7 +40,7 @@ extension `ISO.32000.2.Writer Tests` {
             var writer = ISO.`32000`.`2`.Writer()
             let fresh = try writer.write(document)
 
-            let prefix = Array("leading bytes that are not part of the PDF\n".utf8).map(Byte.init(bitPattern:))
+            let prefix = [Byte](utf8: "leading bytes that are not part of the PDF\n")
             var buffer = prefix
             try writer.write(document, into: &buffer)
 
@@ -50,7 +50,7 @@ extension `ISO.32000.2.Writer Tests` {
             let lines = str.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
             let startxref = try #require(lines.firstIndex(of: "startxref"))
             let xrefOffset = try #require(Int(lines[startxref + 1]))
-            #expect(fresh[xrefOffset...].starts(with: Array("xref\n".utf8).map(Byte.init(bitPattern:))))
+            #expect(fresh[xrefOffset...].starts(with: [Byte](utf8: "xref\n")))
 
             let xrefLine = try #require(lines.firstIndex(of: "xref"))
             let header = lines[xrefLine + 1].split(separator: " ")
@@ -58,7 +58,7 @@ extension `ISO.32000.2.Writer Tests` {
             let entries = lines[(xrefLine + 3)..<(xrefLine + 2 + count)]
             for (objectNumber, entry) in zip(1..., entries) {
                 let offset = try #require(Int(entry.prefix(10)))
-                let expected = Array("\(objectNumber) 0 obj\n".utf8).map(Byte.init(bitPattern:))
+                let expected = [Byte](utf8: "\(objectNumber) 0 obj\n")
                 #expect(fresh[offset...].starts(with: expected), "object \(objectNumber) at \(offset)")
             }
         }
@@ -347,10 +347,10 @@ extension `ISO.32000.2.Writer Tests` {
             softMask: [Byte]? = nil
         ) -> ISO.`32000`.`2`.Image {
             ISO.`32000`.`2`.Image(
-                pixelWidth: Cardinal(UInt(3)),
-                pixelHeight: Cardinal(UInt(2)),
+                pixelWidth: Cardinal(3),
+                pixelHeight: Cardinal(2),
                 colorSpace: space,
-                bitsPerComponent: Cardinal(UInt(8)),
+                bitsPerComponent: Cardinal(8),
                 filter: filter,
                 data: [Byte(bitPattern: 0x41)],
                 softMask: softMask
@@ -394,8 +394,8 @@ extension `ISO.32000.2.Writer Tests` {
                     scaling: .none,
                     duplex: .duplexFlipLongEdge,
                     pickTrayByPDFSize: false,
-                    pageRange: [.init(first: Ordinal(UInt(1)), last: Ordinal(UInt(3))), .init(page: Ordinal(UInt(5)))],
-                    numCopies: Cardinal(UInt(2))
+                    pageRange: [.init(first: Ordinal(1), last: Ordinal(3)), .init(page: Ordinal(5))],
+                    numCopies: Cardinal(2)
                 ),
                 enforce: [.printScaling]
             )
@@ -437,7 +437,7 @@ extension `ISO.32000.2.Writer Tests` {
                     dashArray: [4, 5]
                 ),
                 color: .rgb(1, 0, 0.5),
-                structParent: Ordinal(UInt(7)),
+                structParent: Ordinal(7),
                 fillOpacity: 0.5,
                 strokeOpacity: 0.25,
                 blendMode: .colorDodge,
@@ -664,7 +664,7 @@ extension `ISO.32000.2.Writer Tests` {
 
         @Test
         func `a stream is stored compressed only where that is shorter`() throws {
-            let data = [0x41, 0x42].map { (value: UInt8) in Byte(bitPattern: value) }
+            let data = [Byte](bitPatterns: [0x41, 0x42])
             let page = ISO.`32000`.`2`.Page(mediaBox: Self.square(1), content: ISO.`32000`.`2`.Content.Stream(data: data))
             let shorter = ISO.`32000`.`2`.StreamCompression { input, output in output.append(contentsOf: input.prefix(1)) }
             let equal = ISO.`32000`.`2`.StreamCompression { input, output in output.append(contentsOf: input.reversed()) }

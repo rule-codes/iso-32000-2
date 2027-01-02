@@ -22,7 +22,7 @@ struct `ISO.32000.2.Font.UnitsPerEm Tests` {
         try change(&bytes) { tag in
             try #require(
                 stride(from: 12, to: 12 + 16 * Int(original[5].bitPattern), by: 16).first {
-                    original[$0..<$0 + 4].elementsEqual(tag.utf8.map(Byte.init(bitPattern:)))
+                    original[$0..<$0 + 4].elementsEqual([Byte](bitPatterns: tag.utf8))
                 }
             )
         }
@@ -159,7 +159,7 @@ struct `ISO.32000.2.Font.UnitsPerEm Tests` {
 
     static func renamed(_ separator: UInt8) throws -> [Byte] {
         var bytes = try `ISO.32000.2.Writer Tests`.latoRegular()
-        let name = "Lato-Regular".utf8.map(Byte.init(bitPattern:))
+        let name = [Byte](utf8: "Lato-Regular")
         let wide = name.flatMap { [Byte(bitPattern: 0), $0] }
         for start in bytes.indices.dropLast(wide.count) {
             if bytes[start..<start + name.count].elementsEqual(name) { bytes[start + 4] = Byte(bitPattern: separator) }

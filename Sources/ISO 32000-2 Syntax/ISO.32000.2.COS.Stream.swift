@@ -30,9 +30,9 @@ extension ISO.`32000`.`2`.COS.Stream: CustomStringConvertible {
     public var description: String {
         var syntax: [Byte] = []
         ISO.`32000`.`2`.COS.Dictionary.serialize(dictionary, into: &syntax)
-        syntax.append(contentsOf: " stream<".utf8.lazy.map(Byte.init(bitPattern:)))
-        syntax.append(contentsOf: "\(data.count)".utf8.lazy.map(Byte.init(bitPattern:)))
-        syntax.append(contentsOf: " bytes>".utf8.lazy.map(Byte.init(bitPattern:)))
+        syntax.append(utf8: " stream<")
+        syntax.append(utf8: "\(data.count)")
+        syntax.append(utf8: " bytes>")
         return String(decoding: syntax, as: UTF8.self)
     }
 }
@@ -63,8 +63,8 @@ extension ISO.`32000`.`2`.COS.Stream: Binary.Serializable {
         buffer.append(.ascii.greaterThanSign)
         buffer.append(.ascii.greaterThanSign)
 
-        buffer.append(contentsOf: "\nstream\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "\nstream\n")
         buffer.append(contentsOf: stream.data)
-        buffer.append(contentsOf: "\nendstream".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "\nendstream")
     }
 }

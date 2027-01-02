@@ -13,7 +13,7 @@ struct `ISO.32000.2.Action Tests` {
 
     typealias Action = ISO.`32000`.`2`.Action
 
-    static let two = Ordinal(UInt(2))
+    static let two = Ordinal(2)
 
     @Test
     func `The additional actions of an annotation and a field keep their triggers`() {
@@ -74,7 +74,7 @@ struct `ISO.32000.2.Action Tests` {
         let rendition = Action.Rendition(
             operation: .pause,
             annotation: Self.two,
-            rendition: Ordinal(UInt(3)),
+            rendition: Ordinal(3),
             javaScript: "s"
         )
         #expect(rendition.annotation == 2 && rendition.rendition == 3)

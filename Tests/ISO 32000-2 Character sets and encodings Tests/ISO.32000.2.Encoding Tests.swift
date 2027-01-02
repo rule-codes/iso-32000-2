@@ -78,26 +78,26 @@ struct `ISO.32000.2.Encoding Tests` {
         func `Scalar encoding extension`() {
             let scalars = "Hello".unicodeScalars
             let encoded = ISO.`32000`.`2`.WinAnsiEncoding.encode(scalars)
-            #expect(encoded == [0x48, 0x65, 0x6C, 0x6C, 0x6F].map(Byte.init(bitPattern:)))
+            #expect(encoded == [Byte](bitPatterns: [0x48, 0x65, 0x6C, 0x6C, 0x6F]))
         }
 
         @Test
         func `String init from bytes`() {
-            let bytes: [Byte] = [0x48, 0x65, 0x6C, 0x6C, 0x6F].map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [0x48, 0x65, 0x6C, 0x6C, 0x6F])
             let decoded = String(winAnsi: bytes)
             #expect(decoded == "Hello")
         }
 
         @Test
         func `String init with replacement from bytes`() {
-            let bytes: [Byte] = [0x48, 0x65, 0x6C, 0x6C, 0x6F].map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [0x48, 0x65, 0x6C, 0x6C, 0x6F])
             let decoded = String(winAnsi: bytes, replacement: .enabled)
             #expect(decoded == "Hello")
         }
 
         @Test
         func `Replacement decodes an undefined byte to U+FFFD, no replacement drops it`() {
-            let bytes: [Byte] = [0x41, 0x81, 0x42].map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [0x41, 0x81, 0x42])
             #expect(String(winAnsi: bytes, replacement: .enabled) == "A\u{FFFD}B")
             #expect(String(winAnsi: bytes, replacement: .disabled) == "AB")
         }
@@ -207,7 +207,7 @@ extension `ISO.32000.2.WinAnsiEncoding Tests` {
 
         @Test
         func `Collection wrapper isValid`() {
-            let validBytes: [Byte] = [0x48, 0x65, 0x6C, 0x6C, 0x6F].map(Byte.init(bitPattern:))
+            let validBytes: [Byte] = [Byte](bitPatterns: [0x48, 0x65, 0x6C, 0x6C, 0x6F])
             #expect(validBytes.winAnsi.isValid)
         }
     }
@@ -266,21 +266,21 @@ extension `ISO.32000.2.PDFDocEncoding Tests` {
 
         @Test
         func `detectEncoding UTF16BE`() {
-            let utf16Data: [Byte] = [0xFE, 0xFF, 0x00, 0x48].map(Byte.init(bitPattern:))
+            let utf16Data: [Byte] = [Byte](bitPatterns: [0xFE, 0xFF, 0x00, 0x48])
             let detected = ISO.`32000`.`2`.PDFDocEncoding.detectEncoding(utf16Data)
             #expect(detected == .utf16BE)
         }
 
         @Test
         func `detectEncoding UTF8`() {
-            let utf8Data: [Byte] = [0xEF, 0xBB, 0xBF, 0x48].map(Byte.init(bitPattern:))
+            let utf8Data: [Byte] = [Byte](bitPatterns: [0xEF, 0xBB, 0xBF, 0x48])
             let detected = ISO.`32000`.`2`.PDFDocEncoding.detectEncoding(utf8Data)
             #expect(detected == .utf8)
         }
 
         @Test
         func `detectEncoding PDFDocEncoding`() {
-            let pdfDocData: [Byte] = [0x48, 0x65, 0x6C, 0x6C, 0x6F].map(Byte.init(bitPattern:))
+            let pdfDocData: [Byte] = [Byte](bitPatterns: [0x48, 0x65, 0x6C, 0x6C, 0x6F])
             let detected = ISO.`32000`.`2`.PDFDocEncoding.detectEncoding(pdfDocData)
             #expect(detected == .pdfDocEncoding)
         }

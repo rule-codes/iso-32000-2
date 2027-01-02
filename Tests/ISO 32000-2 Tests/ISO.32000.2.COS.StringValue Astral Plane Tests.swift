@@ -41,7 +41,7 @@ extension `ISO.32000.2.COS.StringValue Tests`.Test.`Edge Case` {
     @Test
     func `pdfStringBytes reassembles a surrogate pair into its astral-plane scalar`() {
 
-        let bytes: [Byte] = [0xFE, 0xFF, 0xD8, 0x3D, 0xDE, 0x00].map(Byte.init(bitPattern:))
+        let bytes: [Byte] = [Byte](bitPatterns: [0xFE, 0xFF, 0xD8, 0x3D, 0xDE, 0x00])
         let str = ISO.`32000`.`2`.COS.StringValue(pdfStringBytes: bytes)
         #expect(str.value == "\u{1F600}")
     }
@@ -49,12 +49,12 @@ extension `ISO.32000.2.COS.StringValue Tests`.Test.`Edge Case` {
     @Test
     func `pdfStringBytes reassembles a surrogate pair inside a mixed payload`() {
 
-        let bytes: [Byte] = [
+        let bytes: [Byte] = [Byte](bitPatterns: [
             0xFE, 0xFF,
             0x00, 0x41,
             0xD8, 0x3D, 0xDE, 0x00,
             0x00, 0x42,
-        ].map(Byte.init(bitPattern:))
+        ])
         let str = ISO.`32000`.`2`.COS.StringValue(pdfStringBytes: bytes)
         #expect(str.value == "A\u{1F600}B")
     }

@@ -23,8 +23,8 @@ import ISO_32000_2_Text
                 colorSpace: .deviceRGB,
                 bitsPerComponent: 8,
                 filter: .flateDecode,
-                data: IETF.RFC.`1950`.compress([255, 0, 0, 0, 255, 0].map(Byte.init(bitPattern:))),
-                softMask: IETF.RFC.`1950`.compress([128, 255].map(Byte.init(bitPattern:)))
+                data: IETF.RFC.`1950`.compress([Byte](bitPatterns: [255, 0, 0, 0, 255, 0])),
+                softMask: IETF.RFC.`1950`.compress([Byte](bitPatterns: [128, 255]))
             )
             let page = ISO.`32000`.`2`.Page(
                 mediaBox: .letter,
@@ -41,9 +41,9 @@ import ISO_32000_2_Text
 
         @Test
         func `a JPEG image has no soft mask`() throws {
-            let jpeg: [Byte] = [
+            let jpeg: [Byte] = [Byte](bitPatterns: [
                 0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x0B, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00,
-            ].map(Byte.init(bitPattern:))
+            ])
             let image = try ISO.`32000`.`2`.Image(jpeg: jpeg)
             #expect(image.softMask == nil)
         }

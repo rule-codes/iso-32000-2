@@ -40,7 +40,7 @@ extension ISO.`32000`.`2`.Writer {
 
         writeHeader(document.version, into: &buffer)
 
-        buffer.append(contentsOf: "%\u{E2}\u{E3}\u{CF}\u{D3}\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "%\u{E2}\u{E3}\u{CF}\u{D3}\n")
 
         let pageResources = document.pages.map(Self.resources(of:))
 
@@ -452,7 +452,7 @@ extension ISO.`32000`.`2`.Writer {
         _ version: ISO.`32000`.`2`.Version,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(contentsOf: "\(version.header)\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "\(version.header)\n")
     }
 
     private func write<Buffer: RangeReplaceableCollection>(
@@ -462,19 +462,19 @@ extension ISO.`32000`.`2`.Writer {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
         state.offsets[reference.objectNumber] = state.offset(of: buffer.count)
-        buffer.append(contentsOf: "\(reference.objectNumber) 0 obj\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "\(reference.objectNumber) 0 obj\n")
         ISO.`32000`.`2`.COS.serialize(object, into: &buffer)
-        buffer.append(contentsOf: "\nendobj\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "\nendobj\n")
     }
 
     private func writeXref<Buffer: RangeReplaceableCollection>(
         state: State,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(contentsOf: "xref\n".utf8.lazy.map(Byte.init(bitPattern:)))
-        buffer.append(contentsOf: "0 \(state.size)\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "xref\n")
+        buffer.append(utf8: "0 \(state.size)\n")
 
-        buffer.append(contentsOf: "0000000000 65535 f \n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "0000000000 65535 f \n")
 
         var number = 1
         while number < state.size {
@@ -486,7 +486,7 @@ extension ISO.`32000`.`2`.Writer {
                 offsetStr = "0" + offsetStr
             }
             let entry = "\(offsetStr) 00000 n \n"
-            buffer.append(contentsOf: entry.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(utf8: entry)
         }
     }
 
@@ -747,7 +747,7 @@ extension ISO.`32000`.`2`.Writer {
 
         let stream = ISO.`32000`.`2`.COS.Stream(
             dictionary: dictionary,
-            data: content.utf8.map(Byte.init(bitPattern:))
+            data: [Byte](utf8: content)
         )
         write(.stream(stream), as: reference, state: &state, into: &buffer)
         return .reference(reference)
@@ -831,7 +831,7 @@ extension ISO.`32000`.`2`.Writer {
         xrefOffset: Int,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(contentsOf: "trailer\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "trailer\n")
 
         var trailerDict = ISO.`32000`.`2`.COS.Dictionary()
         trailerDict[.size] = .integer(Int64(size))
@@ -843,9 +843,9 @@ extension ISO.`32000`.`2`.Writer {
 
         ISO.`32000`.`2`.COS.Dictionary.serialize(trailerDict, into: &buffer)
 
-        buffer.append(contentsOf: "\nstartxref\n".utf8.lazy.map(Byte.init(bitPattern:)))
-        buffer.append(contentsOf: "\(xrefOffset)\n".utf8.lazy.map(Byte.init(bitPattern:)))
-        buffer.append(contentsOf: "%%EOF\n".utf8.lazy.map(Byte.init(bitPattern:)))
+        buffer.append(utf8: "\nstartxref\n")
+        buffer.append(utf8: "\(xrefOffset)\n")
+        buffer.append(utf8: "%%EOF\n")
     }
 
     private mutating func writeEmbeddedCompositeFont<Buffer: RangeReplaceableCollection>(
@@ -1023,7 +1023,7 @@ extension ISO.`32000`.`2`.Writer {
         cmap += "end\n"
         cmap += "end\n"
 
-        return cmap.utf8.map(Byte.init(bitPattern:))
+        return [Byte](utf8: cmap)
     }
 }
 

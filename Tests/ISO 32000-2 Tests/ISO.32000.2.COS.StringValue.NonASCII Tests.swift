@@ -26,7 +26,7 @@ extension `ISO.32000.2.COS.StringValue.NonASCII Tests` {
             let str = ISO.`32000`.`2`.COS.StringValue("\u{2022}")
             var bytes: [Byte] = []
             ISO.`32000`.`2`.COS.StringValue.serialize(str, into: &bytes)
-            #expect(bytes == [0x28, 0x80, 0x29].map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](bitPatterns: [0x28, 0x80, 0x29]))
         }
 
         @Test
@@ -35,7 +35,7 @@ extension `ISO.32000.2.COS.StringValue.NonASCII Tests` {
             let str = ISO.`32000`.`2`.COS.StringValue("\u{20AC}")
             var bytes: [Byte] = []
             ISO.`32000`.`2`.COS.StringValue.serialize(str, into: &bytes)
-            #expect(bytes == [0x28, 0xA0, 0x29].map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](bitPatterns: [0x28, 0xA0, 0x29]))
         }
 
         @Test
@@ -47,13 +47,13 @@ extension `ISO.32000.2.COS.StringValue.NonASCII Tests` {
 
             #expect(
                 bytes
-                    == [
+                    == [Byte](bitPatterns: [
                         0x28,
                         0x43, 0x6C, 0x69, 0xEB,
                         0x6E, 0x74, 0x6E, 0x75,
                         0x6D, 0x6D, 0x65, 0x72,
                         0x29,
-                    ].map(Byte.init(bitPattern:))
+                    ])
             )
         }
 
@@ -64,7 +64,7 @@ extension `ISO.32000.2.COS.StringValue.NonASCII Tests` {
             var bytes: [Byte] = []
             ISO.`32000`.`2`.COS.StringValue.serialize(str, into: &bytes)
 
-            #expect(bytes == [0x28, 0xFE, 0xFF, 0x00, 0xA0, 0x29].map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](bitPatterns: [0x28, 0xFE, 0xFF, 0x00, 0xA0, 0x29]))
         }
 
         @Test
@@ -75,7 +75,7 @@ extension `ISO.32000.2.COS.StringValue.NonASCII Tests` {
             ISO.`32000`.`2`.COS.StringValue.serialize(str, into: &bytes)
             #expect(
                 bytes
-                    == [
+                    == [Byte](bitPatterns: [
                         0x28, 0xFE, 0xFF,
                         0x20, 0xAC,
                         0x00, 0xA0,
@@ -86,7 +86,7 @@ extension `ISO.32000.2.COS.StringValue.NonASCII Tests` {
                         0x00, 0x31,
                         0x00, 0x32,
                         0x29,
-                    ].map(Byte.init(bitPattern:))
+                    ])
             )
         }
 
@@ -98,12 +98,12 @@ extension `ISO.32000.2.COS.StringValue.NonASCII Tests` {
             ISO.`32000`.`2`.COS.StringValue.serialize(str, into: &bytes)
             #expect(
                 bytes
-                    == [
+                    == [Byte](bitPatterns: [
                         0x28, 0xFE, 0xFF,
                         0xD8, 0x3D,
                         0xDE, 0x00,
                         0x29,
-                    ].map(Byte.init(bitPattern:))
+                    ])
             )
         }
 

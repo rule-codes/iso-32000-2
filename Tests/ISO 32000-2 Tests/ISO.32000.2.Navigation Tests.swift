@@ -16,7 +16,7 @@ struct `ISO.32000.2.Navigation Tests` {
     typealias Measurement = ISO.`32000`.`2`.Measurement
     typealias Geospatial = ISO.`32000`.`2`.Geospatial
 
-    static let two = Ordinal(UInt(2))
+    static let two = Ordinal(2)
 
     static func rect(_ side: Double) -> ISO.`32000`.`2`.UserSpace.Rectangle {
         .init(x: .quantized(0), y: .quantized(0), width: .quantized(side), height: .quantized(side))
@@ -43,8 +43,7 @@ struct `ISO.32000.2.Navigation Tests` {
     @Test
     func `An added image is a resource under its name`() throws {
         let image = try ISO.`32000`.`2`.Image(
-            jpeg: [0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x01, 0x00, 0x01, 0x03, 0x00, 0x00, 0x00]
-                .map { (value: UInt8) in Byte(bitPattern: value) }
+            jpeg: [Byte](bitPatterns: [0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x11, 0x08, 0x00, 0x01, 0x00, 0x01, 0x03, 0x00, 0x00, 0x00])
         )
         var resources = ISO.`32000`.`2`.Resources()
         let name = resources.addImage(image)
@@ -57,7 +56,7 @@ struct `ISO.32000.2.Navigation Tests` {
         let format = Measurement.Format(
             unitLabel: "mm",
             conversionFactor: 2,
-            precision: Cardinal(UInt(100)),
+            precision: Cardinal(100),
             thousandsSeparator: "t",
             decimalSeparator: "d",
             prefixSeparator: "p",
@@ -112,9 +111,9 @@ struct `ISO.32000.2.Navigation Tests` {
 
     @Test
     func `A label, a page range and an article keep their pages`() {
-        let label = ISO.`32000`.`2`.Label.Entry(prefix: "A-", start: Cardinal(UInt(3)))
+        let label = ISO.`32000`.`2`.Label.Entry(prefix: "A-", start: Cardinal(3))
         #expect(label.prefix == "A-" && label.start == 3 && label.style == nil)
-        let range = ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.PageRange(first: Ordinal(UInt(1)), last: Self.two)
+        let range = ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.PageRange(first: Ordinal(1), last: Self.two)
         #expect(range.first == 1 && range.last == 2)
         let single = ISO.`32000`.`2`.InteractiveFeatures.ViewerPreferences.PageRange(page: Self.two)
         #expect(single.first == 2 && single.last == 2)
@@ -207,7 +206,7 @@ struct `ISO.32000.2.Navigation Tests` {
         var viewer = ISO.`32000`.`2`.Viewer()
         viewer.print.duplex = .simplex
         viewer.print.pickTrayByPDFSize = true
-        viewer.print.pageRange = [.init(page: Ordinal(UInt(1)))]
+        viewer.print.pageRange = [.init(page: Ordinal(1))]
         viewer.print.numCopies = 2
         viewer.enforce = [.printScaling]
         let document = ISO.`32000`.`2`.Document(pages: [.empty()], viewer: viewer)

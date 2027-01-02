@@ -17,7 +17,7 @@ struct `ISO.32000.2.Signature Tests` {
 
     @Test
     func `A signature dictionary keeps its entries`() {
-        let range = Signature.Dictionary.ByteRangePair(offset: Ordinal(UInt(1)), length: Self.count(2))
+        let range = Signature.Dictionary.ByteRangePair(offset: Ordinal(1), length: Self.count(2))
         #expect(range.offset == 1 && range.length == 2)
         let changes = Signature.Dictionary.Changes(
             pagesAltered: Self.count(1),
@@ -28,7 +28,7 @@ struct `ISO.32000.2.Signature Tests` {
         let reference = Signature.Reference(
             transformMethod: .fieldMDP,
             transformParams: .fieldMDP(.init(action: .include, fields: ["a"])),
-            data: Ordinal(UInt(7)),
+            data: Ordinal(7),
             digestMethod: .sha256
         )
         #expect(reference.data == 7 && reference.transformMethod == .fieldMDP && reference.digestMethod == .sha256)
@@ -44,7 +44,7 @@ struct `ISO.32000.2.Signature Tests` {
             contactInfo: "c",
             handlerVersion: Self.count(4),
             formatVersion: Self.count(5),
-            propBuild: Ordinal(UInt(6)),
+            propBuild: Ordinal(6),
             propAuthTime: Self.count(8),
             propAuthType: .pin
         )
@@ -98,9 +98,9 @@ struct `ISO.32000.2.Signature Tests` {
 
     @Test
     func `The permissions and the security store keep their references`() {
-        let permissions = Signature.Permissions(docMDP: Ordinal(UInt(1)), ur3: Ordinal(UInt(2)))
+        let permissions = Signature.Permissions(docMDP: Ordinal(1), ur3: Ordinal(2))
         #expect(permissions.docMDP == 1 && permissions.ur3 == 2)
-        let info = Signature.VRI(cert: [1], crl: [2], ocsp: [3], timestamp: Ordinal(UInt(4)))
+        let info = Signature.VRI(cert: [1], crl: [2], ocsp: [3], timestamp: Ordinal(4))
         #expect(info.cert == [1] && info.crl == [2] && info.ocsp == [3] && info.timestamp == 4)
         let store = Signature.DSS(vri: ["a": info], certs: [5], ocsps: [6], crls: [7])
         #expect(store.vri == ["a": info] && store.certs == [5] && store.ocsps == [6] && store.crls == [7])

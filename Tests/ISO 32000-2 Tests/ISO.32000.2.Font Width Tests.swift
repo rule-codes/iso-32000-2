@@ -41,7 +41,7 @@ extension `ISO.32000.2.Font Tests` {
 
         @Test
         func `WinAnsi byte 0x85 is the ellipsis at 1000 units`() throws {
-            let bytes: [Byte] = [0x61, 0x85].map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](bitPatterns: [0x61, 0x85])
             #expect(ISO.`32000`.`2`.Font.helvetica.winAnsi.width(of: bytes, atSize: 1000).underlying == 1556)
         }
 
