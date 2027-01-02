@@ -21,3 +21,7 @@ extension ISO.`32000`.`2`.PDFDoc {
         source.allSatisfy { ISO.`32000`.`2`.PDFDocEncoding.decode($0) != nil }
     }
 }
+
+extension ISO.`32000`.`2`.PDFDoc: Swift.Sendable where Source: Swift.Sendable {}
+extension ISO.`32000`.`2`.PDFDoc: Swift.Equatable where Source: Swift.Equatable {}
+extension ISO.`32000`.`2`.PDFDoc: Swift.Hashable where Source: Swift.Hashable {}

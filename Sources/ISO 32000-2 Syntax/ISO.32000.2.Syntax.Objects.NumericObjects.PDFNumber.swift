@@ -8,7 +8,7 @@ import Standard_Library_Extensions
 
 extension ISO.`32000`.`2`.Syntax.Objects.NumericObjects {
 
-    public struct PDFNumber: Sendable, Binary.Serializable {
+    public struct PDFNumber: Binary.Serializable {
         public let value: Double
     }
 }

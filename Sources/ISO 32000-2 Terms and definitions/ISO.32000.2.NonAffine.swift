@@ -2,7 +2,7 @@ public import Geometry
 
 extension ISO.`32000`.`2` {
 
-    public struct NonAffine: Swift::Error, Sendable, Hashable {
+    public struct NonAffine: Swift::Error, Hashable {
 
         public init() {}
     }

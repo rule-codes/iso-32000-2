@@ -6,7 +6,7 @@ import Standard_Library_Extensions
 
 extension ISO.`32000`.`2` {
 
-    public struct TD: Sendable, Hashable {
+    public struct TD: Hashable {
 
         public var row: Row
 

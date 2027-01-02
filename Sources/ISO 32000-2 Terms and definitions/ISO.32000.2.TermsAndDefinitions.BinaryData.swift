@@ -16,3 +16,7 @@ where Source == [Byte::Byte] {
         self.source = elements
     }
 }
+
+extension ISO.`32000`.`2`.TermsAndDefinitions.`Binary data`: Swift.Sendable where Source: Swift.Sendable {}
+extension ISO.`32000`.`2`.TermsAndDefinitions.`Binary data`: Swift.Equatable where Source: Swift.Equatable {}
+extension ISO.`32000`.`2`.TermsAndDefinitions.`Binary data`: Swift.Hashable where Source: Swift.Hashable {}

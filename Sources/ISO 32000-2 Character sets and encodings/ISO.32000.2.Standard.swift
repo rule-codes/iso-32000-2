@@ -21,3 +21,7 @@ extension ISO.`32000`.`2`.Standard {
         source.allSatisfy { ISO.`32000`.`2`.StandardEncoding.decode($0) != nil }
     }
 }
+
+extension ISO.`32000`.`2`.Standard: Swift.Sendable where Source: Swift.Sendable {}
+extension ISO.`32000`.`2`.Standard: Swift.Equatable where Source: Swift.Equatable {}
+extension ISO.`32000`.`2`.Standard: Swift.Hashable where Source: Swift.Hashable {}

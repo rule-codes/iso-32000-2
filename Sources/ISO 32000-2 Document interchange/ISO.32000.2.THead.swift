@@ -6,7 +6,7 @@ import Standard_Library_Extensions
 
 extension ISO.`32000`.`2` {
 
-    public struct THead: Sendable, Hashable {
+    public struct THead: Hashable {
         public init() {}
     }
 }

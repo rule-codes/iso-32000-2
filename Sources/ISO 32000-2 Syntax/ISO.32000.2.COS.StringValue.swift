@@ -11,7 +11,7 @@ import Standard_Library_Extensions
 
 extension ISO.`32000`.`2`.COS {
 
-    public struct StringValue: Sendable, Hashable, Codable {
+    public struct StringValue: Hashable, Codable {
 
         public let value: String
 

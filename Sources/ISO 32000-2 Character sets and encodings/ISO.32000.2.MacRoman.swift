@@ -21,3 +21,7 @@ extension ISO.`32000`.`2`.MacRoman {
         source.allSatisfy { ISO.`32000`.`2`.MacRomanEncoding.decode($0) != nil }
     }
 }
+
+extension ISO.`32000`.`2`.MacRoman: Swift.Sendable where Source: Swift.Sendable {}
+extension ISO.`32000`.`2`.MacRoman: Swift.Equatable where Source: Swift.Equatable {}
+extension ISO.`32000`.`2`.MacRoman: Swift.Hashable where Source: Swift.Hashable {}

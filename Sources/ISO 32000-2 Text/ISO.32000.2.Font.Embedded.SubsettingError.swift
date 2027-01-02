@@ -6,7 +6,7 @@ import Ownership
 
 extension ISO.`32000`.`2`.Font.Embedded {
 
-    public enum SubsettingError: Swift::Error, Sendable {
+    public enum SubsettingError: Swift::Error {
 
         case subset(ISO.`14496`.`22`.FontSubsetter.SubsetError)
 

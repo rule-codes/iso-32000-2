@@ -8,7 +8,7 @@ import Standard_Library_Extensions
 
 extension ISO.`32000`.`2`.COS.Name {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
         case empty
         case tooLong(_ byteCount: Int)
         case containsNullByte

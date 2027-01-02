@@ -2,7 +2,7 @@ public import ISO_32000_2_Terms_and_definitions
 
 extension ISO.`32000`.`2` {
 
-    public struct Unencodable: Swift.Error, Sendable, Hashable {
+    public struct Unencodable: Swift.Error, Hashable {
 
         public let scalars: [Unicode.Scalar]
 

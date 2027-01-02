@@ -8,7 +8,7 @@ import Standard_Library_Extensions
 
 extension ISO.`32000`.`2`.COS {
 
-    public struct Dictionary: Sendable, Hashable {
+    public struct Dictionary: Hashable {
         public var storage: [Name: Object]
 
         public init() {

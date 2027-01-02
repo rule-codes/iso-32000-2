@@ -6,7 +6,7 @@ import Ownership
 
 extension ISO.`32000`.`2`.Font {
 
-    public enum DataError: Swift::Error, Sendable {
+    public enum DataError: Swift::Error {
 
         case parsing(ISO.`14496`.`22`.FontFile.ParsingError)
 

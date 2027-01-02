@@ -21,3 +21,7 @@ extension ISO.`32000`.`2`.WinAnsi {
         source.allSatisfy { ISO.`32000`.`2`.WinAnsiEncoding.decode($0) != nil }
     }
 }
+
+extension ISO.`32000`.`2`.WinAnsi: Swift.Sendable where Source: Swift.Sendable {}
+extension ISO.`32000`.`2`.WinAnsi: Swift.Equatable where Source: Swift.Equatable {}
+extension ISO.`32000`.`2`.WinAnsi: Swift.Hashable where Source: Swift.Hashable {}

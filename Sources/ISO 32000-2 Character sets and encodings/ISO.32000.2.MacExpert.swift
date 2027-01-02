@@ -21,3 +21,7 @@ extension ISO.`32000`.`2`.MacExpert {
         source.allSatisfy { ISO.`32000`.`2`.MacExpertEncoding.decode($0) != nil }
     }
 }
+
+extension ISO.`32000`.`2`.MacExpert: Swift.Sendable where Source: Swift.Sendable {}
+extension ISO.`32000`.`2`.MacExpert: Swift.Equatable where Source: Swift.Equatable {}
+extension ISO.`32000`.`2`.MacExpert: Swift.Hashable where Source: Swift.Hashable {}

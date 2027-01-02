@@ -14,7 +14,7 @@ import Standard_Library_Extensions
 
 extension ISO.`32000`.`2`.Writer {
 
-    public enum Error: Swift::Error, Sendable, Hashable {
+    public enum Error: Swift::Error, Hashable {
 
         case pageOutOfRange(index: Int, pageCount: Int)
 

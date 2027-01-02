@@ -6,7 +6,7 @@ import Synchronization
 
 extension ISO.`32000`.`2`.Image.Parse {
 
-    public enum Error: Swift::Error, Sendable, Hashable {
+    public enum Error: Swift::Error, Hashable {
 
         case invalidHeader
 

@@ -21,3 +21,7 @@ extension ISO.`32000`.`2`.ZapfDingbats {
         source.allSatisfy { ISO.`32000`.`2`.ZapfDingbatsEncoding.decode($0) != nil }
     }
 }
+
+extension ISO.`32000`.`2`.ZapfDingbats: Swift.Sendable where Source: Swift.Sendable {}
+extension ISO.`32000`.`2`.ZapfDingbats: Swift.Equatable where Source: Swift.Equatable {}
+extension ISO.`32000`.`2`.ZapfDingbats: Swift.Hashable where Source: Swift.Hashable {}

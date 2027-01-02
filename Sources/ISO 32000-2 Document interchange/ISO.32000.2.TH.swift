@@ -8,7 +8,7 @@ import Standard_Library_Extensions
 extension ISO.`32000`.`2` {
 
     @Memberwise
-    public struct TH: Sendable, Hashable {
+    public struct TH: Hashable {
 
         public var row: TH.Row = Row()
 

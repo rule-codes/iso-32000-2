@@ -6,7 +6,7 @@ import Standard_Library_Extensions
 
 extension ISO.`32000`.`2`.DocumentInterchange.TaggedPDF.StandardStructureTypes.OtherStructureTypes.CaptionStructureType {
 
-    public struct Caption: Sendable, Hashable {
+    public struct Caption: Hashable {
         public init() {}
     }
 }

@@ -8,7 +8,7 @@ import Standard_Library_Extensions
 
 extension ISO.`32000`.`2`.COS {
 
-    public enum Object: Sendable, Hashable {
+    public enum Object: Hashable {
 
         case null
 
