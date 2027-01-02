@@ -31,6 +31,7 @@ let package = Package(
             targets: ["ISO 32000-2 Document interchange"]
         ),
         .library(name: "ISO 32000-2 Character sets and encodings", targets: ["ISO 32000-2 Character sets and encodings"]),
+        .library(name: "ISO 32000-2 Test Support", targets: ["ISO 32000-2 Test Support"]),
     ],
     traits: [
         .trait(
@@ -259,9 +260,19 @@ let package = Package(
                 .product(name: "W3C PNG", package: "w3c-png", condition: .when(traits: ["PNG"])),
             ]
         ),
+        .target(
+            name: "ISO 32000-2 Test Support",
+            dependencies: [
+                .target(name: "ISO 32000-2 Character sets and encodings"),
+                .target(name: "ISO 32000-2 Terms and definitions"),
+                .product(name: "Byte Test Support", package: "byte"),
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "ISO 32000-2 Character sets and encodings Tests",
             dependencies: [
+                .target(name: "ISO 32000-2 Test Support"),
                 .product(name: "ISO", package: "iso-publications"),
                 .target(name: "ISO 32000-2 Terms and definitions"),
                 .target(name: "ISO 32000-2 Character sets and encodings"),
